@@ -4,6 +4,12 @@
 
 课程 `component` 实例分割项目。当前完整版采用双路 **Swin-Large**，融合 RGB 与归一化米制深度，通过深度引导点细化、重叠切片推理和概率图深度细化生成实例掩码。训练和推理输入为 RGB、深度及有效性图，**无需读取、估计或提供相机内参**。仓库同时保留 Mask R-CNN、RGB Mask2Former 和原 Tiny＋XYZ 方案的对照代码、结果与 Demo。
 
+## 项目视频
+
+[查看 DPSeg 汇报开场片](docs/media/dpseg-mask-refinement.mp4) · [下载 MP4](https://raw.githubusercontent.com/YuryLee/DPSeg/main/docs/media/dpseg-mask-refinement.mp4)（53 秒，1080p，60 fps）。第 15.65–27.05 秒展示同一枚元器件从粗掩码到深度感知点细化、概率图细化的过程。
+
+配乐《Discovery》由 Scott Buckley 创作。视频使用原速连续节选，并调整了开头和片尾音量。[曲目原页](https://www.scottbuckley.com.au/library/discovery/) · [CC BY 4.0 许可](https://creativecommons.org/licenses/by/4.0/)
+
 ## 当前 DPSeg 完整版
 
 **Swin-Large＋无内参 RGB-D 融合＋深度感知点细化＋深度感知概率图细化＋切片增强推理**。切片固定为整图＋四个 640×640 角部视图，当前合并采用 **整图优先＋截断处理＋跨视图一致性**（`global_guard_edge_consensus`）。基座训练 15 轮，冻结后训练点细化头 6 轮；第 6 轮点头依据完整验证集选择。合并策略由用户在查看探索性本地测试结果后指定为当前默认。
