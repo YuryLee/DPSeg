@@ -1,29 +1,29 @@
 # DPSeg
 
+[English](README.en.md) | **简体中文**
+
 **Depth-Guided Point Rendering for Small Object Instance Segmentation** · 面向小目标实例分割的深度引导点渲染框架
 
-DPSeg 面向密集堆叠电子元器件的小目标漏检与掩码边界偏差。双分支 **Swin-Large** 在多个尺度融合 RGB 与深度特征，使用逐视图归一化的轴向深度和有效性图，**无需相机内参**。整图和重叠切片共同生成候选。合并后，深度感知点细化在各候选的来源视图中修正不确定位置的掩码预测，再将前景概率映射回原图，按空间距离和深度差进行深度感知概率图细化。
+DPSeg 用于分割密集堆叠的电子元器件。双分支 **Swin-Large** 融合 RGB 与深度特征，**无需相机内参**。整图与重叠切片共同补充小目标候选，深度感知点细化和概率图细化进一步修正实例轮廓。[技术路线](docs/technical_route.md)
 
 ## 项目视频
 
-[查看 DPSeg 汇报开场片](docs/media/dpseg-mask-refinement.mp4) · [下载 MP4](https://raw.githubusercontent.com/YuryLee/DPSeg/main/docs/media/dpseg-mask-refinement.mp4)（53 秒，1080p，60 fps）。第 15.65–27.05 秒展示同一枚元器件从粗掩码到深度感知点细化、概率图细化的过程。
+53 秒开场片展示了同一枚元器件从粗掩码到轮廓细化的过程（00:15.65–00:27.05）。[观看视频](docs/media/dpseg-mask-refinement.mp4) · [下载 MP4（1080p，60 fps）](https://raw.githubusercontent.com/YuryLee/DPSeg/main/docs/media/dpseg-mask-refinement.mp4)
 
-配乐《Discovery》由 Scott Buckley 创作。视频使用原速连续节选，并调整了开头和片尾音量。[曲目原页](https://www.scottbuckley.com.au/library/discovery/) · [CC BY 4.0 许可](https://creativecommons.org/licenses/by/4.0/)
+## 快速入口
+
+| 想做什么 | 从哪里开始 | 对应内容 |
+|---|---|---|
+| 查看论文结果 | [主表与累计消融](#基线对比与累计模块消融结果) · [推理开销](#模型规模与推理开销对比) | 论文配置在 2,112 张本地测试图上的精度，以及单张 A100 的推理耗时。 |
+| 复现论文模型 | [安装](#安装) · [推理命令](#当前完整版推理) · [权重清单](docs/model_weights.md) | Swin-Large＋无内参深度。需要实验机上保存的基座、点头和课程数据。 |
+| 体验 Demo | [离线演示指南](docs/demo_usage.md) · [12 个精选案例](docs/results/showcase_cases.md) | 对照 RGB、深度、真实掩码和预测。演示使用早期 Swin-Tiny＋XYZ，[配套权重已公开](https://huggingface.co/Lemma456/DPSeg)。 |
+| 获取汇报材料 | [消融表（Word）](docs/images/ablation_groups_current.docx) · [材料目录](docs/project_layout.md) | 消融表和上方视频可直接下载。论文 v9 与可编辑 PPT 图稿保存在项目机上。 |
 
 ## 当前配置与结果
 
-**Swin-Large＋无内参 RGB-D 融合＋深度感知点细化＋深度感知概率图细化＋切片增强推理**。基座训练 15 轮，冻结后训练点头 6 轮；第 6 轮点头由完整验证集选择。推理使用整图与四个 640×640 切片、40% 重叠，采用整图优先、截断处理和跨视图一致性合并。
+**Swin-Large＋无内参 RGB-D 融合＋深度感知点细化＋深度感知概率图细化＋切片增强推理**。基座训练 15 轮，冻结基座后再训练点头 6 轮。推理使用整图与四个 640×640 切片、40% 重叠，采用整图优先、截断处理和跨视图一致性合并。
 
-在 **2,112 张合成元器件本地测试图像**上，相较于共用 RGB-D 基座权重的 DA-Fusion 课程适配基线，DPSeg 的 **Mask APₛ 从 0.4088 提高至 0.5287（相对提升 29.3%）**，整体 Mask AP 从 0.8456 提高至 0.8875（相对提升 4.95%）。下表区分使用相同权重、不同候选合并策略的两个版本。
-
-| Swin-Large 完整推理配置 | 本地测试 APₛ / AP | 完整验证 APₛ / AP | Kaggle `rgb-d-333` 公榜 / 私榜 APₛ |
-|---|---|---|---|
-| 整图优先＋截断处理＋跨视图一致性（当前 S4） | **0.528710 / 0.887453** | 暂无完整评测记录 | 本队成功提交记录中无此配置 |
-| 按原始分数优先合并（此前提交版） | 0.525286 / 0.880289 | 0.702910 / 0.885717 | **0.56785 / 0.50782**（提交 57967712） |
-
-[当前本地评测与五组提交文件](docs/results/course_ablation_swinl_current.md) · [此前合并策略的评测](docs/results/swinl_depth_no_k.md) · [Kaggle 提交回执](docs/results/kaggle_swinl_depth_no_k_rgb_d_333.json)
-
-验证集有 2,584 张图。第 6 轮点头由验证集选出，此后更换了候选合并策略。新版命令行入口曾在 1 张验证图上完成推理检查。第一行的验证 APₛ 和 AP 需要在全部 2,584 张图上用当前 S4 重新推理、统一评分。
+在 **2,112 张合成元器件本地测试图像**上，相较于共用 RGB-D 基座权重的 DA-Fusion 课程适配基线，DPSeg 的 **Mask APₛ 从 0.4088 提高至 0.5287（相对提升 29.3%）**，整体 Mask AP 从 0.8456 提高至 0.8875（相对提升 4.95%）。 [当前本地评测与五组提交文件](docs/results/course_ablation_swinl_current.md)
 
 [完整技术路线](docs/technical_route.md) · [当前模型清单](configs/dpseg_current.json) · [文档导航](docs/README.md) · [目录与交付文件](docs/project_layout.md)
 
@@ -32,6 +32,69 @@ DPSeg 面向密集堆叠电子元器件的小目标漏检与掩码边界偏差�
 合成电子元器件 RGB-D 单类（`component`）实例分割，输入和输出掩码均为 1024×1024。训练、验证、本地测试集分别有 **14,432 / 2,584 / 2,112** 张图像。
 
 主指标为 **COCO Mask APₛ@[0.50:0.95]**，同时报告 ARₛ 和整体 AP，数值范围 0–1。small 按原图标注掩码面积 `[0, 32²]` 像素统计，每图最多 100 个实例。提交 CSV 包含 `image_id` 和 `PredictionString`，掩码使用 COCO 压缩 RLE。详见[指标与提交格式](docs/course_metric.md)。
+
+## 安装
+
+已验证环境为 Linux、Python 3.13.5、PyTorch 2.7.1、Transformers 4.53.2。原 Tiny 单卡推理与四卡点头入口、当前 Large 无内参双卡训练与完整评测均已在真实数据上运行。
+
+```bash
+git clone https://github.com/YuryLee/DPSeg.git
+cd DPSeg
+
+python3.13 -m venv .venv
+source .venv/bin/activate
+
+env -u HTTP_PROXY -u HTTPS_PROXY -u ALL_PROXY \
+    -u http_proxy -u https_proxy -u all_proxy \
+    python -m pip install -r requirements.txt \
+    -i https://pypi.tuna.tsinghua.edu.cn/simple
+```
+
+安装使用[TUNA PyPI镜像](https://mirrors.tuna.tsinghua.edu.cn/help/pypi/)，命令取消当前代理环境变量。下载公开初始化权重的可选依赖在 `requirements-download.txt`，浏览器验收依赖在 `requirements-dev.txt`。补充 UOIS/UOAIS 评测与相关检查需要 `requirements-benchmark.txt` 中的图像处理依赖，可在上述安装命令中替换依赖文件名。
+
+## 模型权重
+
+消融实验权重见 [Hugging Face](https://huggingface.co/Lemma456/DPSeg)。原 Tiny＋XYZ 主消融 S0–S4 共用三份权重，合计约518 MiB：第15轮RGB基线、第15轮RGB-D基座、配套第6轮普通／深度点头。切片和概率图细化不增加权重。
+
+Hugging Face 上现有的 `weights-v1` 对应原 Tiny＋XYZ 五步消融。当前 Large＋无内参基座与点头保存在本机实验目录，尚未发布到该权重版本；文件位置与校验值见[模型权重说明](docs/model_weights.md)。
+
+```bash
+python tools/fetch_released_weights.py # 早期 Tiny＋XYZ 的三份消融权重
+```
+
+## 当前完整版推理
+
+本机已保存当前 Large＋无内参模型、点头和课程归档，默认路径见 `configs/dpseg_current.json`。先核对文件，再生成少量样例：
+
+```bash
+python tools/predict_dpseg.py check-manifest --verify-weights
+CUDA_VISIBLE_DEVICES=0 python tools/predict_dpseg.py dataset \
+  --split val --indices 0,644 --output outputs/dpseg_current_examples
+```
+
+生成完整测试集提交和本地指标：
+
+```bash
+CUDA_VISIBLE_DEVICES=0 python tools/predict_dpseg.py dataset \
+  --split test --all --evaluate --output outputs/dpseg_current_test
+```
+
+按实际空闲设备设置 `CUDA_VISIBLE_DEVICES`，输出目录须尚不存在。入口输出 `predictions.jsonl`、`submission.csv`、RLE 校验及运行记录；只有完整 test CSV 可作为整组提交。默认采用 40% 重叠、四个 640×640 切片和当前合并策略。可用 `--overlap 0`、`0.2`、`0.4`、`0.6` 或 `0.8` 做固定四片对照；每档都覆盖原图，改变重叠率也会改变切片尺寸。
+
+这是使用本机 Large 实验产物的入口。迁移数据可使用 `--archive`；`--base-weights` 和 `--head-weights` 只接受相同校验值的权重。原训练协议及公开初始化目录也须保留；当前 Large 权重尚未发布到 Hugging Face 的 Tiny 权重版本。
+
+用同一配置评测完整验证集时，运行下面的命令。评测完成后，输出目录的 `evaluation.json` 中 `metrics.mask_ap_small` 和 `metrics.mask_ap` 分别对应验证 APₛ 和整体 AP。
+
+```bash
+CUDA_VISIBLE_DEVICES=0 python tools/predict_dpseg.py dataset \
+  --split val --all --evaluate --output outputs/dpseg_current_val
+```
+
+## Demo 与论文材料
+
+课程离线案例展台（`outputs/course_showcase_test_v1/index.html`）及分发包（`outputs/DPSeg_case_demo_v1.zip`）展示 RGB、深度、GT 和固定预测掩码。离线案例和课程网页 Demo 使用**早期 Swin-Tiny＋XYZ** 配置。论文主表的 **Swin-Large＋无内参深度**配置通过上方命令行入口复现。[Demo 说明](docs/demo_usage.md)
+
+论文 v9 的本机文件为 `deliverables/01_论文_v9.docx`。同一目录收录了 v8 及其修改说明、v31 论文图稿和五组消融表。这些本机交付材料由 Git 忽略。[材料目录与历史版本](docs/project_layout.md)
 
 ## 实验结果
 
@@ -126,68 +189,16 @@ RGB和RGB-D基座均使用最终第15轮权重；S2–S4共用验证集选定的
 
 按 UOIS 协议，预测置信度须大于 0.5，并按原图尺寸评测。新版推理在两个数据集上的边界 F 均低于原深度点头配置，三项指标均以 DA-Fusion 基线最高。[完整精度 CSV（0–1）](docs/results/uoais_fixed_weights_retest.csv) · [评分定义](docs/metric_protocol.md)
 
-## 安装
+### 验证集与 Kaggle 提交记录
 
-已验证环境为 Linux、Python 3.13.5、PyTorch 2.7.1、Transformers 4.53.2。原 Tiny 单卡推理与四卡点头入口、当前 Large 无内参双卡训练与完整评测均已在真实数据上运行。
+两种配置使用相同的 Swin-Large 权重。完整验证集（2,584 张）和 Kaggle 的已有成绩均来自按原始分数合并的版本。当前 S4 更换了合并策略，仅在一张验证图上完成了推理检查。
 
-```bash
-git clone https://github.com/YuryLee/DPSeg.git
-cd DPSeg
+| Swin-Large 完整推理配置 | 本地测试 APₛ / AP | 完整验证 APₛ / AP | Kaggle `rgb-d-333` 公榜 / 私榜 APₛ |
+|---|---|---|---|
+| 整图优先＋截断处理＋跨视图一致性（当前 S4） | **0.528710 / 0.887453** | 暂无完整评测记录 | 本队成功提交记录中无此配置 |
+| 按原始分数优先合并（此前提交版） | 0.525286 / 0.880289 | 0.702910 / 0.885717 | **0.56785 / 0.50782**（提交 57967712） |
 
-python3.13 -m venv .venv
-source .venv/bin/activate
-
-env -u HTTP_PROXY -u HTTPS_PROXY -u ALL_PROXY \
-    -u http_proxy -u https_proxy -u all_proxy \
-    python -m pip install -r requirements.txt \
-    -i https://pypi.tuna.tsinghua.edu.cn/simple
-```
-
-安装使用[TUNA PyPI镜像](https://mirrors.tuna.tsinghua.edu.cn/help/pypi/)，命令取消当前代理环境变量。下载公开初始化权重的可选依赖在 `requirements-download.txt`，浏览器验收依赖在 `requirements-dev.txt`。补充 UOIS/UOAIS 评测与相关检查需要 `requirements-benchmark.txt` 中的图像处理依赖，可在上述安装命令中替换依赖文件名。
-
-## 模型权重
-
-消融实验权重见 [Hugging Face](https://huggingface.co/Lemma456/DPSeg)。原 Tiny＋XYZ 主消融 S0–S4 共用三份权重，合计约518 MiB：第15轮RGB基线、第15轮RGB-D基座、配套第6轮普通／深度点头。切片和概率图细化不增加权重。
-
-Hugging Face 上现有的 `weights-v1` 对应原 Tiny＋XYZ 五步消融。当前 Large＋无内参基座与点头保存在本机实验目录，尚未发布到该权重版本；文件位置与校验值见[模型权重说明](docs/model_weights.md)。
-
-```bash
-python tools/fetch_released_weights.py # 早期 Tiny＋XYZ 的三份消融权重
-```
-
-## 当前完整版推理
-
-本机已保存当前 Large＋无内参模型、点头和课程归档，默认路径见 `configs/dpseg_current.json`。先核对文件，再生成少量样例：
-
-```bash
-python tools/predict_dpseg.py check-manifest --verify-weights
-CUDA_VISIBLE_DEVICES=0 python tools/predict_dpseg.py dataset \
-  --split val --indices 0,644 --output outputs/dpseg_current_examples
-```
-
-生成完整测试集提交和本地指标：
-
-```bash
-CUDA_VISIBLE_DEVICES=0 python tools/predict_dpseg.py dataset \
-  --split test --all --evaluate --output outputs/dpseg_current_test
-```
-
-按实际空闲设备设置 `CUDA_VISIBLE_DEVICES`，输出目录须尚不存在。入口输出 `predictions.jsonl`、`submission.csv`、RLE 校验及运行记录；只有完整 test CSV 可作为整组提交。默认采用 40% 重叠、四个 640×640 切片和当前合并策略。可用 `--overlap 0`、`0.2`、`0.4`、`0.6` 或 `0.8` 做固定四片对照；每档都覆盖原图，改变重叠率也会改变切片尺寸。
-
-这是使用本机 Large 实验产物的入口。迁移数据可使用 `--archive`；`--base-weights` 和 `--head-weights` 只接受相同校验值的权重。原训练协议及公开初始化目录也须保留；当前 Large 权重尚未发布到 Hugging Face 的 Tiny 权重版本。
-
-用同一配置评测完整验证集时，运行下面的命令。评测完成后，输出目录的 `evaluation.json` 中 `metrics.mask_ap_small` 和 `metrics.mask_ap` 分别对应验证 APₛ 和整体 AP。
-
-```bash
-CUDA_VISIBLE_DEVICES=0 python tools/predict_dpseg.py dataset \
-  --split val --all --evaluate --output outputs/dpseg_current_val
-```
-
-## Demo 与论文材料
-
-课程离线案例展台（`outputs/course_showcase_test_v1/index.html`）及分发包（`outputs/DPSeg_case_demo_v1.zip`）展示 RGB、深度、GT 和固定预测掩码。离线案例和课程网页 Demo 使用**早期 Swin-Tiny＋XYZ** 配置。论文主表的 **Swin-Large＋无内参深度**配置通过上方命令行入口复现。[Demo 说明](docs/demo_usage.md)
-
-论文 v9 的本机文件为 `deliverables/01_论文_v9.docx`。同一目录收录了 v8 及其修改说明、v31 论文图稿和五组消融表。这些本机交付材料由 Git 忽略。[材料目录与历史版本](docs/project_layout.md)
+[旧合并策略评测](docs/results/swinl_depth_no_k.md) · [Kaggle 提交回执](docs/results/kaggle_swinl_depth_no_k_rgb_d_333.json)
 
 ## 训练、评测与代码入口
 

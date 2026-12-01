@@ -96,3 +96,7 @@ ssh -N -L 8000:127.0.0.1:8000 用户名@服务器地址
 ## 历史演示
 
 `start_demo.sh` 和 `tools/manage_demo.py` 是旧 GraspNet 实时服务入口，需要对应旧数据、权重和运行记录。课程原始基线、切片及点头的历史图库保留在本机 `reports/` 中；当前演示使用上面的课程入口。
+
+## 开场视频署名
+
+[DPSeg 开场片](media/dpseg-mask-refinement.mp4) 的配乐为 Scott Buckley 创作的《Discovery》。影片按原速连续节选，调整了开头与片尾的音量。[曲目原页](https://www.scottbuckley.com.au/library/discovery/) · [CC BY 4.0 许可](https://creativecommons.org/licenses/by/4.0/)
