@@ -16,10 +16,11 @@
 
 ## 本机交付入口
 
-项目根目录的 `deliverables/` 使用相对符号链接集中展示以下文件，不重复复制大文件。它仅用于本机导航；向组员发送时请复制链接指向的实际文件。
+项目根目录的 `deliverables/` 包含论文 v9 的 Word 文件，其他材料通过相对符号链接集中展示。分发带有符号链接的材料时，请复制链接指向的实际文件。
 
 | 文件 | 原始位置 |
 |---|---|
+| 当前论文 v9（Word） | `deliverables/01_论文_v9.docx` |
 | v8 修订 Word 与修改说明 | `reports/paper_v8_revision_20261109/` |
 | v31 八页论文图稿，PPT / PDF / 图注 | `outputs/report_styles_v31/` |
 | 五组消融 Word 表 | `docs/images/ablation_groups_current.docx` |

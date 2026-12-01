@@ -1,8 +1,8 @@
 # DPSeg
 
-**RGB-D Fusion and Depth-Guided Point Refinement for Small Object Instance Segmentation** · 无相机内参 RGB-D 小目标实例分割
+**Depth-Guided Point Rendering for Small Object Instance Segmentation** · 面向小目标实例分割的深度引导点渲染框架
 
-课程 `component` 实例分割项目。当前完整版采用双路 **Swin-Large**，融合 RGB 与归一化米制深度，通过深度引导点细化、重叠切片推理和概率图深度细化生成实例掩码。训练和推理输入为 RGB、深度及有效性图，**无需读取、估计或提供相机内参**。仓库同时保留 Mask R-CNN、RGB Mask2Former 和原 Tiny＋XYZ 方案的对照代码、结果与 Demo。
+DPSeg 面向密集堆叠电子元器件的小目标漏检与掩码边界偏差。双分支 **Swin-Large** 在多个尺度融合 RGB 与深度特征，使用逐视图归一化的轴向深度和有效性图，**无需相机内参**。整图和重叠切片共同生成候选。合并后，深度感知点细化在各候选的来源视图中修正不确定位置的掩码预测，再将前景概率映射回原图，按空间距离和深度差进行深度感知概率图细化。
 
 ## 项目视频
 
@@ -14,7 +14,7 @@
 
 **Swin-Large＋无内参 RGB-D 融合＋深度感知点细化＋深度感知概率图细化＋切片增强推理**。基座训练 15 轮，冻结后训练点头 6 轮；第 6 轮点头由完整验证集选择。推理使用整图与四个 640×640 切片、40% 重叠，采用整图优先、截断处理和跨视图一致性合并。
 
-**当前完整版在 2,112 张本地测试图上的 Mask APₛ 为 0.528710，整体 Mask AP 为 0.887453。** 两种候选合并策略使用同一组权重。下表分别列出已有的评测和提交记录。
+在 **2,112 张合成元器件本地测试图像**上，相较于共用 RGB-D 基座权重的 DA-Fusion 课程适配基线，DPSeg 的 **Mask APₛ 从 0.4088 提高至 0.5287（相对提升 29.3%）**，整体 Mask AP 从 0.8456 提高至 0.8875（相对提升 4.95%）。下表区分使用相同权重、不同候选合并策略的两个版本。
 
 | Swin-Large 完整推理配置 | 本地测试 APₛ / AP | 完整验证 APₛ / AP | Kaggle `rgb-d-333` 公榜 / 私榜 APₛ |
 |---|---|---|---|
@@ -38,7 +38,7 @@
 <!-- cumulative-main:start -->
 ### 基线对比与累计模块消融结果
 
-五组均使用 Swin-Large，在完整本地测试集 2,112 张图上评测。S0 仅输入 RGB，S1–S4 加入无需相机内参的深度分支。每行在上一行基础上增加模块，S4 使用四个 640×640 切片及整图优先、截断处理和跨视图一致性合并。
+五组均使用 Swin-Large，在 2,112 张本地测试图像上评测。S0 是单独微调的 RGB Mask2Former。S1–S4 共用 DA-Fusion 课程适配基座，由 S1 起依次启用点细化、概率图细化和切片增强推理。S4 采用整图优先、截断处理与跨视图一致性合并。
 
 | 方法 | APₛ ↑ | ARₛ ↑ | AP ↑ |
 |---|---:|---:|---:|
@@ -61,7 +61,7 @@ RGB和RGB-D基座均使用最终第15轮权重；S2–S4共用验证集选定的
 统一使用 **NVIDIA A100-PCIE-40GB 单卡、FP32、batch=1、1024×1024模型输入**。从验证集固定选取32张等间隔图像，预热5张后重复3轮，每组共96次计时。五组按相同图片与顺序独立执行，完整版使用整图＋4个640×640切片、40%重叠，采用整图优先＋截断处理＋跨视图一致性合并。
 
 | 配置 | 参数量（M） | 推理权重（MiB） | 平均耗时（ms/图）↓ | FPS ↑ |
-|---|---:|---:|---:|---:|---:|
+|---|---:|---:|---:|---:|
 | S0：Mask2Former | 215.502 | 826.23 | 418.5 | 2.39 |
 | S1：+ RGB-D 融合（DA-Fusion） | 460.955 | 1766.71 | 850.9 | 1.18 |
 | S2：+ 深度感知点细化 | 461.205 | 1767.67 | 998.4 | 1.00 |
@@ -76,6 +76,8 @@ RGB和RGB-D基座均使用最终第15轮权重；S2–S4共用验证集选定的
 
 [当前效率报告](docs/results/course_efficiency_swinl_current.md) · [CSV](docs/results/course_efficiency_swinl_current.csv) · [JSON](docs/results/course_efficiency_swinl_current.json) · [历史效率记录](docs/results/course_efficiency_swinl.md)。
 <!-- inference-efficiency:end -->
+
+与仅做整图细化的 S3 相比，加入四切片推理后，APₛ 从 0.4764 升至 0.5287，ARₛ 从 0.5696 升至 0.6746，整体 AP 增加约 0.0014。单张 A100 上的平均耗时从 1.19 秒/图增至 4.69 秒/图。
 
 ### 补充实验
 
@@ -150,7 +152,7 @@ env -u HTTP_PROXY -u HTTPS_PROXY -u ALL_PROXY \
 Hugging Face 上现有的 `weights-v1` 对应原 Tiny＋XYZ 五步消融。当前 Large＋无内参基座与点头保存在本机实验目录，尚未发布到该权重版本；文件位置与校验值见[模型权重说明](docs/model_weights.md)。
 
 ```bash
-python tools/fetch_released_weights.py # 主消融三份权重
+python tools/fetch_released_weights.py # 早期 Tiny＋XYZ 的三份消融权重
 ```
 
 ## 当前完整版推理
@@ -183,9 +185,9 @@ CUDA_VISIBLE_DEVICES=0 python tools/predict_dpseg.py dataset \
 
 ## Demo 与论文材料
 
-课程案例展台：`outputs/course_showcase_test_v1/index.html`，离线分发包：`outputs/DPSeg_case_demo_v1.zip`。包含 RGB、深度、GT、独立掩码和预测对比，展示的是**原 Tiny＋XYZ** 的固定结果。生成预测与浏览方式见[Demo 说明](docs/demo_usage.md)。
+课程离线案例展台（`outputs/course_showcase_test_v1/index.html`）及分发包（`outputs/DPSeg_case_demo_v1.zip`）展示 RGB、深度、GT 和固定预测掩码。离线案例和课程网页 Demo 使用**早期 Swin-Tiny＋XYZ** 配置。论文主表的 **Swin-Large＋无内参深度**配置通过上方命令行入口复现。[Demo 说明](docs/demo_usage.md)
 
-本机 `deliverables/` 集中提供 v8 修订 Word、修改说明、v31 论文图稿和五组消融表的快捷入口；v36 保留为风格试稿。文件位置及旧版本恢复方法见[目录说明](docs/project_layout.md)。这些大文件由 Git 忽略，克隆仓库不会包含本机交付材料。
+论文 v9 的本机文件为 `deliverables/01_论文_v9.docx`。同一目录收录了 v8 及其修改说明、v31 论文图稿和五组消融表。这些本机交付材料由 Git 忽略。[材料目录与历史版本](docs/project_layout.md)
 
 ## 训练、评测与代码入口
 

@@ -13,7 +13,7 @@ from zoneinfo import ZoneInfo
 
 ROOT = Path(__file__).resolve().parents[1]
 LABELS = ['S0：Mask2Former', 'S1：+ RGB-D 融合（DA-Fusion）', 'S2：+ 深度感知点细化',
-          'S3：+ 深度引导概率图细化', 'S4：+ 切片增强推理（DPSeg）']
+          'S3：+ 深度感知概率图细化', 'S4：+ 切片增强推理（DPSeg）']
 
 
 def read(path):
@@ -103,7 +103,7 @@ def accuracy_table(main):
 
 def efficiency_table(rows):
     lines = ['| 配置 | 参数量（M） | 推理权重（MiB） | 平均耗时（ms/图）↓ | FPS ↑ |',
-             '|---|---:|---:|---:|---:|---:|']
+             '|---|---:|---:|---:|---:|']
     for stage, (label, row) in enumerate(zip(LABELS, rows)):
         values = [f'{row["parameters"]/1e6:.3f}', f'{row["checkpoint_bytes"]/2**20:.2f}',
                   f'{row["mean_ms"]:.1f}', f'{row["fps"]:.2f}']
@@ -134,7 +134,7 @@ def publish(run, main, protocol, rows):
     weight_note = 'RGB和RGB-D基座均使用最终第15轮权重；S2–S4共用验证集选定的第6轮深度点头。'
     comparison = f'''### 基线对比与累计模块消融结果
 
-五组均使用 Swin-Large，在完整本地测试集 2,112 张图上评测。S0 仅输入 RGB，S1–S4 加入无需相机内参的深度分支。每行在上一行基础上增加模块，S4 使用四个 640×640 切片及整图优先、截断处理和跨视图一致性合并。
+五组均使用 Swin-Large，在 2,112 张本地测试图像上评测。S0 是单独微调的 RGB Mask2Former。S1–S4 共用 DA-Fusion 课程适配基座，由 S1 起依次启用点细化、概率图细化和切片增强推理。S4 采用整图优先、截断处理与跨视图一致性合并。
 
 {table}
 
