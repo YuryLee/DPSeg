@@ -2,6 +2,8 @@
 
 **English** | [简体中文](README.md)
 
+[Project page](https://yurylee.github.io/DPSeg/en.html) · [Watch the film](https://yurylee.github.io/DPSeg/en.html#video) · [Explore segmentation results](https://yurylee.github.io/DPSeg/en.html#cases)
+
 **Depth-Guided Point Rendering for Small Object Instance Segmentation**
 
 DPSeg segments individual electronic components in densely packed scenes. Two **Swin-Large** encoders fuse RGB and depth features **without camera intrinsics**. The full image and overlapping tiles supply candidates for small objects. Depth-aware point refinement and probability-map refinement then sharpen their contours. [Method details](docs/technical_route.md)

@@ -2,6 +2,8 @@
 
 [English](README.en.md) | **简体中文**
 
+[项目主页](https://yurylee.github.io/DPSeg/) · [观看短片](https://yurylee.github.io/DPSeg/#video) · [浏览分割对比](https://yurylee.github.io/DPSeg/#cases)
+
 **Depth-Guided Point Rendering for Small Object Instance Segmentation** · 面向小目标实例分割的深度引导点渲染框架
 
 DPSeg 用于分割密集堆叠的电子元器件。双分支 **Swin-Large** 融合 RGB 与深度特征，**无需相机内参**。整图与重叠切片共同补充小目标候选，深度感知点细化和概率图细化进一步修正实例轮廓。[技术路线](docs/technical_route.md)

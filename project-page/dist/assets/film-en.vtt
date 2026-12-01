@@ -1,0 +1,63 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:03.250
+[Instrumental music]
+Tiny components deserve a closer look.
+
+00:00:03.250 --> 00:00:05.500
+Similar shapes. Hard-to-see boundaries.
+
+00:00:05.850 --> 00:00:08.350
+DPSeg · Depth-guided point rendering
+
+00:00:08.350 --> 00:00:12.000
+Multi-scale fusion of RGB and depth features
+
+00:00:12.000 --> 00:00:15.650
+Run inference on overlapping tiles.
+Tile size 640 × 640, overlap 40%.
+
+00:00:15.650 --> 00:00:17.350
+Start with a coarse mask.
+
+00:00:17.350 --> 00:00:19.350
+Select points with uncertain predictions.
+
+00:00:19.350 --> 00:00:21.400
+Refine those points using local depth.
+
+00:00:21.400 --> 00:00:23.500
+Refine the probability map using depth
+in a 5 × 5 neighborhood.
+
+00:00:23.500 --> 00:00:25.850
+At this pixel, foreground probability
+rises from 0.14 to 0.66.
+
+00:00:25.850 --> 00:00:29.400
+Map the refined instance mask
+back to the full image.
+
+00:00:29.400 --> 00:00:34.100
+Recover a partly hidden component
+with only one edge visible.
+
+00:00:34.100 --> 00:00:36.300
+Mask IoU for this component:
+DA-Fusion 0.004 · DPSeg 0.968
+
+00:00:36.300 --> 00:00:39.350
+White marks the ground-truth boundary.
+Cyan shows the predicted mask.
+
+00:00:39.350 --> 00:00:43.350
+A closer fit to the component edge.
+Mask IoU: DA-Fusion 0.724 · DPSeg 0.960
+
+00:00:43.350 --> 00:00:47.450
+Small-object mask AP rises by 29.3% relative:
+DA-Fusion 0.4088 · DPSeg 0.5287
+
+00:00:47.800 --> 00:00:52.900
+DPSeg · Bringing tiny objects into focus.
+[Music fades]

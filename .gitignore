@@ -7,6 +7,7 @@ __pycache__/
 /reports/
 /_archive/
 /deliverables/
+/project-page/.openai/
 .cache/
 .pytest_cache/
 .env

@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="@LANG">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#080c18">
+  <meta name="description" content="@siteDescription">
+  <title>@siteTitle</title>
+  <link rel="alternate" hreflang="zh-CN" href="index.html">
+  <link rel="alternate" hreflang="en" href="en.html">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="gallery.css">
+  <script defer src="i18n.js"></script>
+  <script defer src="gallery.js"></script>
+  <script defer src="page.js"></script>
+</head>
+<body>
+<a class="skip" href="#main" data-i18n="skip">@skip</a>
+<div class="theater">
+  <header class="top"><div class="wrap top-inner">
+    <a class="brand" href="#main" data-i18n-aria="home" aria-label="@home"><i class="logo" aria-hidden="true"></i>DPSeg</a>
+    <nav aria-label="@nav" data-i18n-aria="nav"><a href="#video" data-i18n="navFilm">@navFilm</a><a href="#cases" data-i18n="navCases">@navCases</a><a href="#method" data-i18n="navMethod">@navMethod</a><a href="#results" data-i18n="navResults">@navResults</a></nav>
+    <div class="language" role="group" aria-label="@language" data-i18n-aria="language"><a data-lang="zh" href="index.html" lang="zh-CN" hreflang="zh-CN">中文</a><a data-lang="en" href="en.html" lang="en" hreflang="en">English</a></div>
+  </div></header>
+</div>
+<main id="main">
+  <div class="theater">
+    <section class="premiere" aria-labelledby="project-title">
+      <div class="orbits" aria-hidden="true"><i></i><i></i></div>
+      <div class="wrap opening">
+        <h1 id="project-title">DPSeg</h1>
+        <p class="subtitle" data-i18n="heroTitle">@heroTitle</p>
+        <div class="resources" role="group" data-i18n-aria="resources" aria-label="@resources">
+          <a href="assets/dpseg-report.pdf"><i class="paper-icon" aria-hidden="true"></i><span data-i18n="report">@report</span></a>
+          <a href="https://github.com/YuryLee/DPSeg"><span class="code-icon" aria-hidden="true">&lt;/&gt;</span>GitHub</a>
+        </div>
+      </div>
+      <div id="video" class="film wrap">
+        <div class="film-screen">
+          <video id="movie" controls playsinline preload="metadata" poster="assets/film-cover.webp" data-i18n-aria="filmAria" aria-label="@filmAria">
+            <source src="assets/project.mp4" type="video/mp4">
+            <track kind="captions" src="assets/film-en.vtt" srclang="en" label="English" @EN_DEFAULT>
+            <track kind="captions" src="assets/film-zh.vtt" srclang="zh" label="中文">
+            <a href="assets/project.mp4" data-i18n="filmDownload">@filmDownload</a>
+          </video>
+          <button class="play-cover" id="play-cover" type="button" hidden><i aria-hidden="true"></i><span data-i18n="filmPlay">@filmPlay</span></button>
+        </div>
+        <aside class="film-panel">
+          <div class="film-label"><i aria-hidden="true"></i><span data-i18n="filmKicker">@filmKicker</span><time datetime="PT53S">00:53</time></div>
+          <h2 data-i18n="filmTitle">@filmTitle</h2>
+          <div class="chapters" role="group" aria-label="@chapters" data-i18n-aria="chapters">
+            <button type="button" data-seek="8.35"><time>00:08</time><span data-i18n="chapFusion">@chapFusion</span></button>
+            <button type="button" data-seek="12"><time>00:12</time><span data-i18n="chapTile">@chapTile</span></button>
+            <button type="button" data-seek="15.65"><time>00:16</time><span data-i18n="chapRefine">@chapRefine</span></button>
+            <button type="button" data-seek="29.4"><time>00:29</time><span data-i18n="chapCases">@chapCases</span></button>
+          </div>
+          <p class="film-languages" data-i18n="videoLanguage">@videoLanguage</p>
+        </aside>
+      </div>
+    </section>
+  </div>
+<div class="content">
+<section id="overview" class="wrap overview section">
+  <div class="overview-copy"><p class="eyebrow" data-i18n="overviewKicker">@overviewKicker</p><h2 data-i18n="overviewTitle">@overviewTitle</h2><p class="intro" data-i18n="heroLead">@heroLead</p><p data-i18n="overviewText">@overviewText</p><a class="line-link" href="#cases" data-i18n="overviewLink">@overviewLink</a></div>
+  <figure class="hero-figure"><div class="viewer" id="viewer" style="--position:47%">
+    <img src="assets/hero-mask.webp" width="1024" height="1024" alt="@heroMaskAlt" data-i18n-alt="heroMaskAlt" loading="lazy">
+    <img class="viewer-before" src="assets/hero-rgb.webp" width="1024" height="1024" alt="@heroRgbAlt" data-i18n-alt="heroRgbAlt" loading="lazy">
+    <span class="view-tag before" data-i18n="rgb">@rgb</span><span class="view-tag after" data-i18n="dpsegPrediction">@dpsegPrediction</span>
+    <div class="divider" aria-hidden="true"><span>‹ ›</span></div><input type="range" id="wipe" min="0" max="100" value="47" aria-label="@wipeLabel" data-i18n-aria="wipeLabel">
+  </div><figcaption><span data-i18n="wipeCaption">@wipeCaption</span><span>ID 202577005</span></figcaption></figure>
+</section>
+<section id="cases" class="section cases"><div class="wrap">
+  <p class="eyebrow" data-i18n="casesKicker">@casesKicker</p><h2 data-i18n="galleryTitle">@galleryTitle</h2>
+  <p class="intro" data-i18n="galleryIntro">@galleryIntro</p>
+  <p class="gallery-legend" data-i18n="galleryLegend">@galleryLegend</p>
+  @GALLERY
+  <p class="fine gallery-protocol" data-i18n="galleryProtocol">@galleryProtocol</p>
+  <dialog id="gallery-lightbox" aria-labelledby="lightbox-title">
+    <div class="lightbox-top"><h3 id="lightbox-title"></h3><button type="button" id="close-gallery" data-i18n="galleryClose">@galleryClose</button></div>
+    <img id="lightbox-image" alt="">
+    <div class="lightbox-bottom"><button type="button" id="prev-image" data-i18n="galleryPrev">@galleryPrev</button><a id="original-image" data-i18n="galleryOriginal">@galleryOriginal</a><button type="button" id="next-image" data-i18n="galleryNext">@galleryNext</button></div>
+  </dialog>
+</div></section>
+<section id="method" class="section wrap">
+  <div class="section-head"><div><p class="eyebrow" data-i18n="methodKicker">@methodKicker</p><h2 data-i18n="methodTitle">@methodTitle</h2></div><a class="line-link" data-i18n="methodLink" href="https://github.com/YuryLee/DPSeg/blob/main/docs/technical_route.md">@methodLink</a></div>
+  <p class="intro" data-i18n="methodIntro">@methodIntro</p>
+  <figure class="flow"><a id="flow-link" href="@FLOW" aria-label="@flowOpen" data-i18n-aria="flowOpen"><img id="flow-image" src="@FLOW" alt="@flowAlt" data-i18n-alt="flowAlt" loading="lazy"></a><figcaption><span data-i18n="flowCaption">@flowCaption</span><a href="@FLOW" id="flow-zoom" data-i18n="flowZoom">@flowZoom</a></figcaption></figure>
+  <div class="method-notes"><article><h3 data-i18n="fusionTitle">@fusionTitle</h3><p data-i18n="fusionText">@fusionText</p></article><article><h3 data-i18n="tilesTitle">@tilesTitle</h3><p data-i18n="tilesText">@tilesText</p></article><article><h3 data-i18n="refineTitle">@refineTitle</h3><p data-i18n="refineText">@refineText</p></article></div>
+</section>
+<section id="results" class="section results"><div class="wrap">
+  <div class="section-head"><div><p class="eyebrow" data-i18n="resultsKicker">@resultsKicker</p><h2 data-i18n="resultsTitle">@resultsTitle</h2></div><a class="line-link" data-i18n="resultsCSV" href="https://github.com/YuryLee/DPSeg/blob/main/docs/results/course_ablation_swinl_current.csv">@resultsCSV</a></div>
+  <div class="stats" data-i18n-aria="statsLabel" aria-label="@statsLabel"><div><b>0.5287</b><span data-i18n="statAPs">@statAPs</span></div><div><b>0.6746</b><span data-i18n="statARs">@statARs</span></div><div><b>0.8875</b><span data-i18n="statAP">@statAP</span></div><div><b>2,112</b><span data-i18n="statN">@statN</span></div></div>
+  <p class="intro" data-i18n="resultsText">@resultsText</p>
+  <table><caption data-i18n="resultsCaption">@resultsCaption</caption><thead><tr><th scope="col" data-i18n="config">@config</th><th scope="col">AP<sub>s</sub></th><th scope="col">AR<sub>s</sub></th><th scope="col">AP</th></tr></thead><tbody>
+    <tr><th scope="row" data-i18n="rowBase">@rowBase</th><td>0.2058</td><td>0.2932</td><td>0.7346</td></tr>
+    <tr><th scope="row" data-i18n="rowFusion">@rowFusion</th><td>0.4088</td><td>0.4813</td><td>0.8456</td></tr>
+    <tr><th scope="row" data-i18n="rowPoint">@rowPoint</th><td>0.4038</td><td>0.4810</td><td>0.8629</td></tr>
+    <tr><th scope="row" data-i18n="rowProbability">@rowProbability</th><td>0.4764</td><td>0.5696</td><td>0.8861</td></tr>
+    <tr class="best"><th scope="row" data-i18n="rowTile">@rowTile</th><td>0.5287</td><td>0.6746</td><td>0.8875</td></tr>
+  </tbody></table><p class="fine" data-i18n="resultsFine">@resultsFine</p>
+</div></section>
+</div>
+</main>
+<footer><div class="wrap foot"><div class="foot-brand"><a class="brand" href="#main">DPSeg</a><div><a href="assets/dpseg-report.pdf" data-i18n="report">@report</a><a href="https://github.com/YuryLee/DPSeg">GitHub</a><a href="https://huggingface.co/Lemma456/DPSeg" data-i18n="weights">@weights</a></div></div><p><span data-i18n="filmCredit">@filmCredit</span> <a href="https://www.scottbuckley.com.au/library/discovery/" data-i18n="filmTrack">@filmTrack</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></p></div></footer>
+</body></html>
