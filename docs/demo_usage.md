@@ -1,6 +1,6 @@
 # 课程 Demo 使用说明
 
-本页现有图库和模型演示使用原 Tiny＋XYZ 的固定预测及权重。当前最佳方法已更新为 Large＋无内参 RGB-D 融合、深度点细化、切片和概率图细化，结果见[最新实验记录](results/swinl_depth_no_k.md)；现有案例不能作为新 Large 模型的可视化预测。
+本页现有图库和模型演示使用原 Tiny＋XYZ 的固定预测及权重。当前最佳方法已更新为 Large＋无内参 RGB-D 融合、深度点细化、切片和概率图细化，结果见[当前完整配置](results/course_ablation_swinl_current.md)；现有案例不能作为新 Large 模型的可视化预测。
 
 ## 推荐：带GT的案例展台
 
@@ -34,9 +34,29 @@ python tools/package_course_showcase.py \
 
 ## 离线演示
 
-模型推理入口展示第15轮 DA-Fusion 基座与第6轮点头的六组真实预测。生成方法见[README](../README.md)，输出为 `outputs/course_demo/index.html`。将 HTML 复制到电脑后直接用浏览器打开即可；页面不需要网络、Python或GPU。
+模型推理入口展示第15轮 DA-Fusion 基座与第6轮点头的六组真实预测。生成方法见下节“从原 Tiny 模型生成预测演示”，输出为 `outputs/course_demo/index.html`。将 HTML 复制到电脑后直接用浏览器打开即可；页面不需要网络、Python或GPU。
 
 工作区已经生成的八样例版本位于 `outputs/course_e15_point_e06_demo/index.html`，可分发的压缩包为 `outputs/rgbd_demo_e15_point_e06.zip`。这些运行产物保留本机，源码仓库中的入口可以重新生成。
+
+## 从原 Tiny 模型生成预测演示
+
+准备课程 `blender.zip`、第15轮基座、第6轮点头和公开 COCO 初始化目录，详见[文件说明](artifacts.md)。将下方路径换成各自文件的位置：
+
+```bash
+CUDA_VISIBLE_DEVICES=0 python tools/course_predict.py \
+  --archive /path/to/blender.zip \
+  --base-weights /path/to/epoch_15.pt \
+  --head-weights /path/to/heads_epoch_06.pt \
+  --coco-checkpoint /path/to/mask2former_swin_tiny_coco_instance \
+  --device cuda:0 --indices 0,644,1292,2580 \
+  --output outputs/course_demo
+```
+
+完成后打开 `outputs/course_demo/index.html`。页面自包含，可复制到其他电脑离线查看；浏览时无需 Python 或 GPU。支持六组方法对比、置信度和透明度调节、同步缩放、JSON与叠加图下载。
+
+![真实预测生成的 Demo](images/course_demo.png)
+
+模型清单位于 [configs/course_e15_point.json](../configs/course_e15_point.json)。加载器会验证基座、点头、冻结协议、源码及张量摘要，并把历史路径映射到当前项目和已安装的固定版本库。
 
 ## 页面操作
 

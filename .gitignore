@@ -5,6 +5,8 @@ __pycache__/
 /data/
 /pretrained/
 /reports/
+/_archive/
+/deliverables/
 .cache/
 .pytest_cache/
 .env

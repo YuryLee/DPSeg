@@ -12,6 +12,14 @@
   "sha256": "572798907d773a7408ecdc7c7a5094daff0405657c43b8752b9a1e1ab8dadf10",
   "local_csv_path": "/data/yinli/workspace/rgbd_instance_seg/reports/course_swinl_depth_no_k_v1/submissions/dpseg_swinl_depth_no_k_base15_full.csv",
   "public_score": 0.56785,
+  "private_score": 0.50782,
+  "score_recheck": {
+    "date": "2026-12-01",
+    "source": "Kaggle search_competition_submissions, rgb-d-333, Successful",
+    "submission_id": 57967712,
+    "public_score": 0.56785,
+    "private_score": 0.50782
+  },
   "local_test_ap": 0.8802892836843677,
   "local_test_aps": 0.5252858263082129,
   "upload_integrity": "Google Cloud Storage size and MD5 matched; source SHA256 matched audited CSV",

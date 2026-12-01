@@ -1,4 +1,6 @@
-# 状态：课程数据两种模型已完成微调与全量比较
+# 历史状态：2026-10-13 两模型微调与比较
+
+本页保留当时的实验状态；当前方法、指标和运行入口见[项目首页](../README.md)。
 
 更新日期：2026-10-13。沿用 ARS 实验执行与核验流程。课程 `图像分割/blender.zip`（20.55 GB）直接从 ZIP 按需读取，未全量解压。两种模型的公开权重测试与课程训练集微调均已完成；旧 GraspNet/T-LESS 试验数据与权重保留。
 
@@ -46,7 +48,7 @@
 - 在线Demo继续使用full，新增 [论文改进试验页](http://127.0.0.1:33051/paper-trial)，可查看5个固定案例、全部5个small的局部放大和失败结果。
 - 10组full×12项历史COCO指标数值完全一致；30份预测顺序/尺寸/来源校验通过，70项单元测试通过。
 - v4 模型评测只使用 GPU4，当轮服务在全部评分完成后重启，未参与计时。
-- v4 报告：`reports/paper_trial_result.md`；全部结果：`reports/v4/trial_summary/summary.md`；协议：`docs/paper_trial_protocol.md`；独立审阅：`reports/v4/independent_review.md`。
+- v4 报告：`reports/paper_trial_result.md`（已归档，按[旧文件恢复说明](project_layout.md#旧文件恢复)取回）；全部结果：`reports/v4/trial_summary/summary.md`；协议：`docs/paper_trial_protocol.md`；独立审阅：`reports/v4/independent_review.md`。
 
 下列内容保留上一轮数据、训练和稳定性检查。
 
