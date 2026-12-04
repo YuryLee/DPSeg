@@ -1,7 +1,15 @@
 # DPSeg 短片封面
 
-封面由 ImageGen 根据短片第 27.40 秒的画面和课程测试场景 202577005 的 RGB 原图重新构图。青色轮廓用于封面插画。播放器使用 1600 × 900 WebP，MP4 的封面元数据使用同一张图的 JPEG 版本。
+封面取自合成测试场景 `202577005` 的原始 RGB 图，右侧带金色引脚的连接器对应 COCO 标注 `20257700500051`。青色填充和轮廓来自完整 DPSeg（M4）的预测。对照图的三个面板使用同一裁剪窗口，依次显示原图、模型预测和数据集标注（GT）。
 
-## 生成提示词
+| 来源 | 位置 |
+|---|---|
+| RGB 与 GT | `outputs/course_showcase_test_v1/cases/case-04_202577005/{rgb.png,gt_coco.json}` |
+| M4 预测 | `outputs/report_styles_v30/sources.json` 的 M4 条目；在该图的原始预测列表中索引为 40（从 0 起算） |
+| 预测分数与匹配 | 置信度 0.9921。完整图上预测与 GT 的交集为 6,054 像素，并集为 6,058 像素，实例 IoU 为 0.99934 |
+| 封面取景 | 原图 1024 × 1024，裁剪窗口左上角 (460, 153)，宽 352、高 198。RGB 和预测掩码共用同一变换 |
+| 对照图取景 | 原图坐标 (636, 193)，宽 144、高 133.2。青色为预测，金色为 GT |
 
-Design the finished cinematic key art for the DPSeg research short film. 16:9 horizontal poster. The two attached frames are visual references for the subject only: these are small stacked charcoal rectangular electrical connector housings with a few flat brass pins. Re-stage them as high-end macro product cinematography: a sharply focused connector filling the RIGHT half of the frame, tilted diagonally, its pins catching warm real metal highlights; sister components in shadow form real occlusion around it. On ONE partly occluded housing make an elegant thin electric-cyan instance contour following its visible shape, with a restrained translucent teal mask and just a few point samples along that edge. Dramatic, tactile, sculptural and totally legible at thumbnail size. Near-black ink/navy ground, clean cold cyan lighting with a very subtle violet rim and warm brass. The LEFT half is expansive dark negative space with the one large, off-white, optically balanced custom modernist typographic film title EXACTLY 'DPSeg' (capital D, P, S; lowercase e, g), horizontally set, left-aligned at about 8% of canvas width and at optical mid-height. A confident solid editorial sans, intentional typography, not outlined, not distorted. No other words, Chinese, subtitle, numbers, logos, fake data, UI, frame, HUD, charts, chartspeak, play symbols or buttons. Keep the bottom-left 25% safely empty for a separate webpage play control. A research film poster, not generic circuitry, sci-fi motherboard wallpaper or an interface. Format should fill a wide 16-by-9 screen.
+该实例的标注面积为 6,057 像素，属 COCO 中等尺寸。选它做封面便于辨认外壳和引脚。上表 IoU 仅描述这一实例。
+
+网页使用 `assets/film-cover.webp`。MP4 的内嵌 JPEG 封面使用同一构图。短片时间轴从黑场淡入。三联对照图为 `assets/film-mask-check.webp`。

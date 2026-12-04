@@ -41,6 +41,7 @@ h1{display:table;margin:-.08em auto;font:730 clamp(4.3rem,8vw,7.15rem)/1.12 Aria
 .chapters{display:grid;gap:0}.chapters button{display:flex;align-items:center;text-align:left;gap:.78rem;background:none;border:none;border-top:1px solid #8e9db02d;color:#ecf0fc;padding:.6rem .12rem;font-size:.9rem;line-height:1.5}
 .chapters button time{font:.84rem/1.4 "IBM Plex Mono",Consolas,monospace;color:#adbecf}.chapters button:hover,.chapters button[aria-current=true]{color:#b9fbff;background:#b6eff80a}.chapters button[aria-current=true] time{color:#8de6f1}
 .film-languages{color:#b4bdcf;font-size:.79rem;line-height:1.55}
+.cover-check{align-self:start;color:#a9e8ed;font-size:.82rem;line-height:1.5;text-decoration:underline;text-underline-offset:.2em}
 .section{padding-block:clamp(3.4rem,6vw,5.5rem)}h2,h3{font-family:"Times New Roman","Songti SC",SimSun,"AR PL SungtiL GB",serif}
 h2{font-size:clamp(1.85rem,3.3vw,3rem);line-height:1.14;letter-spacing:-.042em;text-wrap:balance}h3{font-size:1.28rem;line-height:1.35}
 .content{background:var(--midnight)}
