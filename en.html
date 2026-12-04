@@ -37,11 +37,11 @@
       </div>
       <div id="video" class="film wrap">
         <div class="film-screen">
-          <video id="movie" controls playsinline preload="metadata" poster="assets/film-cover.webp" data-i18n-aria="filmAria" aria-label="DPSeg project film, 53 seconds">
-            <source src="assets/project.mp4" type="video/mp4">
+          <video id="movie" controls playsinline preload="metadata" poster="assets/film-cover.webp?v=2" data-i18n-aria="filmAria" aria-label="DPSeg project film, 53 seconds">
+            <source src="assets/project.mp4?v=2" type="video/mp4">
             <track kind="captions" src="assets/film-en.vtt" srclang="en" label="English" default>
             <track kind="captions" src="assets/film-zh.vtt" srclang="zh" label="中文">
-            <a href="assets/project.mp4" data-i18n="filmDownload">Download the film</a>
+            <a href="assets/project.mp4?v=2" data-i18n="filmDownload">Download the film</a>
           </video>
           <button class="play-cover" id="play-cover" type="button" hidden><i aria-hidden="true"></i><span data-i18n="filmPlay">Play film</span></button>
         </div>
@@ -55,6 +55,7 @@
             <button type="button" data-seek="29.4"><time>00:29</time><span data-i18n="chapCases">Examples</span></button>
           </div>
           <p class="film-languages" data-i18n="videoLanguage">Chinese on-screen text · English captions available</p>
+          <a class="cover-check" href="assets/film-mask-check.webp" data-i18n="coverCheck">Compare the RGB crop, prediction and ground truth</a>
         </aside>
       </div>
     </section>
@@ -179,5 +180,5 @@
 </div></section>
 </div>
 </main>
-<footer><div class="wrap foot"><div class="foot-brand"><a class="brand" href="#main">DPSeg</a><div><a href="assets/dpseg-report.pdf" data-i18n="report">Technical report (PDF, Chinese)</a><a href="https://github.com/YuryLee/DPSeg">GitHub</a><a href="https://huggingface.co/Lemma456/DPSeg" data-i18n="weights">Earlier Swin-Tiny weights</a></div></div><p><span data-i18n="filmCredit">Cover artwork created with ImageGen from a scene in the film. Music by Scott Buckley, “Discovery.” The film uses a continuous excerpt with volume adjustments at the beginning and end.</span> <a href="https://www.scottbuckley.com.au/library/discovery/" data-i18n="filmTrack">Original track</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></p></div></footer>
+<footer><div class="wrap foot"><div class="foot-brand"><a class="brand" href="#main">DPSeg</a><div><a href="assets/dpseg-report.pdf" data-i18n="report">Technical report (PDF, Chinese)</a><a href="https://github.com/YuryLee/DPSeg">GitHub</a><a href="https://huggingface.co/Lemma456/DPSeg" data-i18n="weights">Earlier Swin-Tiny weights</a></div></div><p><span data-i18n="filmCredit">The cover shows a connector from the course test set. The cyan outline follows the DPSeg prediction. Music by Scott Buckley, “Discovery.” The film uses a continuous excerpt with volume adjustments at the beginning and end.</span> <a href="https://www.scottbuckley.com.au/library/discovery/" data-i18n="filmTrack">Original track</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></p></div></footer>
 </body></html>
