@@ -1,0 +1,105 @@
+{
+  "schema": "dpseg-large-inference-check-v1",
+  "scope": "Two test images per stage. Engineering parity only. No new evaluation scores.",
+  "gpu": "NVIDIA A100-PCIE-40GB",
+  "manifest_sha256": "77a2f8c3725f68c4f87db75ffcd1789f5f2738e74c26b3ac0ccbb197383459e0",
+  "release_tag": "weights-v2",
+  "verified_tensor_counts": {
+    "base": 1530,
+    "heads": 16,
+    "rgb": 782
+  },
+  "ablation_instances": 683,
+  "comparisons": [
+    {
+      "stage": "S0",
+      "mode": "dataset",
+      "format": "safetensors",
+      "image_ids": [
+        202310001,
+        202577005
+      ],
+      "instances": 194,
+      "reference_jsonl_sha256": "651e02d70f3c3d26728d931b31c74e9d1237defd28a4cd9737e13c9df17c5b1e",
+      "predicted_csv_sha256": "ec552bf8ee8e546b43cbf07177f2c764a6b88948192e661b7a8e3923112d4245",
+      "category_mask_score_order_exact": true
+    },
+    {
+      "stage": "S1",
+      "mode": "dataset",
+      "format": "safetensors",
+      "image_ids": [
+        202310001,
+        202577005
+      ],
+      "instances": 121,
+      "reference_jsonl_sha256": "46307cfbdae122c54f452da30f84602647fe4a6b55a12c351002706cb95a6c4d",
+      "predicted_csv_sha256": "6c5ff497a99912ecce0d08857eb8a187383757d6972ef5a397bbb7a9150070e4",
+      "category_mask_score_order_exact": true
+    },
+    {
+      "stage": "S2",
+      "mode": "dataset",
+      "format": "safetensors",
+      "image_ids": [
+        202310001,
+        202577005
+      ],
+      "instances": 121,
+      "reference_jsonl_sha256": "26c2744d99b8dca6c82d9f64b2906f868ae7a5816dac1b3dae0d9e9479ca97dd",
+      "predicted_csv_sha256": "4b9e1ede90af5702be9bf88a18efe039a4edbd5d758d60e2888622e9903f5e93",
+      "category_mask_score_order_exact": true
+    },
+    {
+      "stage": "S3",
+      "mode": "dataset",
+      "format": "safetensors",
+      "image_ids": [
+        202310001,
+        202577005
+      ],
+      "instances": 121,
+      "reference_jsonl_sha256": "4e46a11061e27e69d0af114b2ed36582bfa67f95993267663fbb39d4a3b435d1",
+      "predicted_csv_sha256": "364b8e413c6448070795ef642dc843bbfe9a2dc7e3a05a37b8c7cde0dda81345",
+      "category_mask_score_order_exact": true
+    },
+    {
+      "stage": "S4",
+      "mode": "dataset",
+      "format": "safetensors",
+      "image_ids": [
+        202310001,
+        202577005
+      ],
+      "instances": 126,
+      "reference_jsonl_sha256": "97d3407dc4f0fd803b00576eb4b024cce886fe1f3a1ca46487b0da98c53bdff5",
+      "predicted_csv_sha256": "e62e6f242bb09acc7ac2f936a1a845a9d32385cc79ef52e5f13c478d6ea87cbb",
+      "category_mask_score_order_exact": true
+    },
+    {
+      "stage": "S4",
+      "mode": "pair",
+      "format": "safetensors",
+      "image_ids": [
+        202577005
+      ],
+      "instances": 100,
+      "reference_jsonl_sha256": "97d3407dc4f0fd803b00576eb4b024cce886fe1f3a1ca46487b0da98c53bdff5",
+      "predicted_csv_sha256": "44c39f37576b8b6cc4557f694c2c6da79294b4193e8e635981f4e44d8f7be769",
+      "category_mask_score_order_exact": true
+    },
+    {
+      "stage": "S4",
+      "mode": "dataset",
+      "format": "torch",
+      "image_ids": [
+        202310001,
+        202577005
+      ],
+      "instances": 126,
+      "reference_jsonl_sha256": "97d3407dc4f0fd803b00576eb4b024cce886fe1f3a1ca46487b0da98c53bdff5",
+      "predicted_csv_sha256": "e62e6f242bb09acc7ac2f936a1a845a9d32385cc79ef52e5f13c478d6ea87cbb",
+      "category_mask_score_order_exact": true
+    }
+  ]
+}

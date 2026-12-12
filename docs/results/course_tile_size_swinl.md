@@ -42,9 +42,9 @@ APₛ、ARₛ 对原始标注面积 [0, 32²] 像素的小实例计算，AP 包�
 
 ## CSV 本机路径
 
-- **512：** `/data/yinli/workspace/rgbd_instance_seg/reports/course_swinl_tile_size_v1/submissions/dpseg_swinl_depth_no_k_tile512_overlap20.csv`
-- **640：** `/data/yinli/workspace/rgbd_instance_seg/reports/course_swinl_removal_v1/submissions/dpseg_swinl_depth_no_k_removal_full.csv`
-- **768：** `/data/yinli/workspace/rgbd_instance_seg/reports/course_swinl_tile_size_v1/submissions/dpseg_swinl_depth_no_k_tile768_overlap20.csv`
+- **512：** `reports/course_swinl_tile_size_v1/submissions/dpseg_swinl_depth_no_k_tile512_overlap20.csv`
+- **640：** `reports/course_swinl_removal_v1/submissions/dpseg_swinl_depth_no_k_removal_full.csv`
+- **768：** `reports/course_swinl_tile_size_v1/submissions/dpseg_swinl_depth_no_k_tile768_overlap20.csv`
 
 预测 CSV 和权重保留在本机；公开数值与证据索引见 [CSV](course_tile_size_swinl.csv) 和 [JSON](course_tile_size_swinl.json)。
 

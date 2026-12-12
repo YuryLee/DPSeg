@@ -37,10 +37,12 @@ APₛ、ARₛ、AP 均采用 COCO 掩码评测，在 IoU=0.50:0.05:0.95 上平�
 
 ## 提交文件本机路径
 
-- **完整 DPSeg：** `/data/yinli/workspace/rgbd_instance_seg/reports/course_swinl_removal_v1/submissions/dpseg_swinl_depth_no_k_removal_full.csv`
-- **去除深度感知点细化：** `/data/yinli/workspace/rgbd_instance_seg/reports/course_swinl_removal_v1/submissions/dpseg_swinl_depth_no_k_removal_without_point.csv`
-- **去除深度引导概率图细化：** `/data/yinli/workspace/rgbd_instance_seg/reports/course_swinl_removal_v1/submissions/dpseg_swinl_depth_no_k_removal_without_probability.csv`
-- **去除切片增强推理：** `/data/yinli/workspace/rgbd_instance_seg/reports/course_swinl_removal_v1/submissions/dpseg_swinl_depth_no_k_removal_without_tiles.csv`
+以下为实验机上相对仓库根目录的本地路径。当前新版结果见[精度与效率表](../../project-page/dist/results.csv)。原始逐图提交文件未随仓库分发。
+
+- **完整 DPSeg：** `reports/course_swinl_removal_v1/submissions/dpseg_swinl_depth_no_k_removal_full.csv`
+- **去除深度感知点细化：** `reports/course_swinl_removal_v1/submissions/dpseg_swinl_depth_no_k_removal_without_point.csv`
+- **去除深度引导概率图细化：** `reports/course_swinl_removal_v1/submissions/dpseg_swinl_depth_no_k_removal_without_probability.csv`
+- **去除切片增强推理：** `reports/course_swinl_removal_v1/submissions/dpseg_swinl_depth_no_k_removal_without_tiles.csv`
 
 预测 CSV、权重和完整实验记录保留在本机实验目录；本页配套 [指标 CSV](course_removal_swinl.csv) 和 [核验 JSON](course_removal_swinl.json) 可随代码分发。
 
@@ -52,7 +54,7 @@ APₛ、ARₛ、AP 均采用 COCO 掩码评测，在 IoU=0.50:0.05:0.95 上平�
 .venv/bin/python -u tools/evaluate_course_swinl_removal.py \
   --output reports/course_swinl_removal_new --gpus 3,4,5,6,7 \
   --run reports/course_swinl_depth_no_k_v1/swinl_depth_no_k \
-  --archive /data/yinli/workspace/downloads/buaa_image_segmentation/blender.zip \
+  --archive /path/to/blender.zip \
   --without-tiles-reference reports/course_swinl_report_ablation_v1/S3
 .venv/bin/python tools/summarize_course_swinl_removal.py \
   --run reports/course_swinl_removal_new

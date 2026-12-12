@@ -1,5 +1,7 @@
 # 历史状态：2026-10-13 两模型微调与比较
 
+> 这份历史记录中的 `reports/` 路径指向实验机上的本地文件，未随仓库分发。公开结果见[当前累计消融](results/course_ablation_swinl_current.md)和[实验索引](README.md)。
+
 本页保留当时的实验状态；当前方法、指标和运行入口见[项目首页](../README.md)。
 
 更新日期：2026-10-13。沿用 ARS 实验执行与核验流程。课程 `图像分割/blender.zip`（20.55 GB）直接从 ZIP 按需读取，未全量解压。两种模型的公开权重测试与课程训练集微调均已完成；旧 GraspNet/T-LESS 试验数据与权重保留。
@@ -15,7 +17,7 @@
 
 全部为 0–1 分数。本次配置下 Mask2Former 的测试 APₛ 高 0.026511。训练/验证/测试的场景、图片 ID、CAD 身份均不交叉，分类仍是 `component=1`。训练 448,469 个实例含 49,476 个 small，验证 73,421 个实例含 10,999 个 small，测试 75,462 个实例含 9,447 个 small。数据与执行相关 37 项单元检查通过；两模型均完成真实梯度与权重保存冒烟检查。Mask2Former 首次冒烟检查的输出字段问题已在正式训练前修正，失败记录保留。
 
-完整记录：[冻结协议](../reports/course_finetune/protocol.json)、[汇总与来源核对](../reports/course_finetune/comparison_summary.json)、[固定案例图库](../reports/course_finetune/gallery/index.html)、[训练损失](../reports/course_finetune/figures/training_loss.png)、[验证曲线](../reports/course_finetune/figures/validation_ap_small.png)。两份提交及最佳权重入口见[项目首页](../README.md)，每份 CSV 均为 2,112 行，压缩 RLE 均已原生解码验证；预测数为 124,754 / 143,973。图库已完成整图/小目标切换及桌面、手机布局验收。
+完整记录：冻结协议（`reports/course_finetune/protocol.json`）、汇总与来源核对（`reports/course_finetune/comparison_summary.json`）、固定案例图库（`reports/course_finetune/gallery/index.html`）、训练损失（`reports/course_finetune/figures/training_loss.png`）、验证曲线（`reports/course_finetune/figures/validation_ap_small.png`）。两份提交及最佳权重入口见[项目首页](../README.md)，每份 CSV 均为 2,112 行，压缩 RLE 均已原生解码验证；预测数为 124,754 / 143,973。图库已完成整图/小目标切换及桌面、手机布局验收。
 
 限制：RGB 单输入、单种子、不同骨干、仅 5 轮，不宣称充分收敛或统计显著。两架构损失定义不同，不比较损失数值大小。训练加各轮验证及最终测试的总耗时分别约 2.50 / 5.56 小时，不是单图推理速度。Mask2Former 的微调前后差异还包含插值实现变化；测试集在此前实验中已被查看。产物一致性核对状态为 ANALYZED，不等于独立重训复现。课程 RGB-D 融合、小目标改进和同条件效率评测尚未完成。
 
@@ -27,8 +29,8 @@
 - Mask R-CNN R50-FPN v2：Mask APₛ **0.0007375489**，整体 AP **0.0639217644**。
 - Mask2Former Swin-Tiny：Mask APₛ **0.0003288826**，整体 AP **0.0795362441**。本节全部指标为 **0–1**；后文历史成绩为 **0–100**。
 - 两者均直接使用公开 COCO 权重，将全部前景类别映射为课程零件类；无训练、无测试集调参。测试真值只用于评分与固定案例可视化。Mask2Former 整体 AP 较高，但主指标 APₛ 更低，不能据此判定微调后的架构优劣。
-- 两份 `submission.csv` 均完整覆盖 2,112 个官方图片 ID，所有 1024×1024 压缩 RLE 已逐个解码验证；单元检查 19 项通过。可从[项目首页](../README.md)访问两份提交、12 项完整 COCO 指标、数据审计与[固定案例图库](../reports/course_pretrained/gallery/index.html)。
-- GPU 推理依次进行，CPU 校验存在重叠，已提前记录[执行调整](../reports/course_pretrained/execution_deviation.json)。耗时只作描述，不作公平速度比较。
+- 两份 `submission.csv` 均完整覆盖 2,112 个官方图片 ID，所有 1024×1024 压缩 RLE 已逐个解码验证；单元检查 19 项通过。可从[项目首页](../README.md)访问两份提交、12 项完整 COCO 指标、数据审计与固定案例图库（`reports/course_pretrained/gallery/index.html`）。
+- GPU 推理依次进行，CPU 校验存在重叠，已提前记录执行调整（`reports/course_pretrained/execution_deviation.json`）。耗时只作描述，不作公平速度比较。
 - 该次按用户“有公开权重就直接测试”的要求未启动训练；后续课程微调现已完成，结果见上节。
 
 ## 历史一轮 v5
@@ -36,7 +38,7 @@
 - baseline、BCE2、BACE、FreqFusion 各 3 个种子，共 **12 组 × 800 步训练、28 组评测**，完整性审计通过；**125 项单元测试通过**。
 - 三种子开发均值：baseline AP/APₛ = **51.56/9.37**，BACE = **52.18/11.31**。BACE APₛ 的实际增量为 **1.936 个百分点，小于 2 点门槛**；三种候选全部未通过冻结门槛，默认模型保持原样。
 - T-LESS 单独的 seed17 检查中，BACE 整体 AP 从 baseline 的 **44.99 降到 40.83**。这是已查看数据上的探索性检查，不是新的未见确认集或课程成绩。
-- [结果报告](../reports/training_methods_result.md)与[本地离线图库](../reports/v5/gallery/index.html)已生成。图库包含 6 个固定案例、13 个 small，114 张嵌入图片、筛选、缩放、重置、28 份评测凭据导出及手机布局已通过[离线浏览器验收](../reports/v5/browser_offline/browser_test.json)，无 JavaScript 错误；尚无 `/training-methods` 在线路由。
+- 结果报告（`reports/training_methods_result.md`）与本地离线图库（`reports/v5/gallery/index.html`）已生成。图库包含 6 个固定案例、13 个 small，114 张嵌入图片、筛选、缩放、重置、28 份评测凭据导出及手机布局已通过离线浏览器验收（`reports/v5/browser_offline/browser_test.json`），无 JavaScript 错误；尚无 `/training-methods` 在线路由。
 - 首次运行因 ROIAlign 微小浮点越界中止，修复容差后 12 组统一重训；失败记录保留。固定种子不保证 CUDA 逐位复现，材料状态为 ANALYZED，不宣称完整论文复现。
 - 本轮仍使用旧公开子集；开发仅 4 个 small、测试仅 1 个 small，重复种子不增加独立数据，不能据此推断统计显著性。
 
@@ -77,8 +79,8 @@
 
 ## 核心交付
 
-- [reports/training_methods_result.md](../reports/training_methods_result.md)：最新 v5 完整结果、来源与 11 项解释核对。
-- [reports/v5/gallery/index.html](../reports/v5/gallery/index.html)：v5 本地离线图库；没有新增在线入口。
+- `reports/training_methods_result.md`：最新 v5 完整结果、来源与 11 项解释核对。
+- `reports/v5/gallery/index.html`：v5 本地离线图库；没有新增在线入口。
 - reports/v5/trial_summary.json、.csv、trial_summary_ap_small.png、.pdf：v5 逐组结果与三种子图。
 - reports/v5/training_methods_audit.json：12 组训练、28 组评测完整性审计。
 - reports/strengthening_result.md：历史 v3 结论与统计解释核对。

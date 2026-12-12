@@ -2,6 +2,7 @@
 import json
 from pathlib import Path
 import unittest
+from tests.local_assets import ARCHIVE, needs_archive, needs_checkpoint, needs_experiment
 from unittest.mock import patch
 from zipfile import ZipFile
 
@@ -16,9 +17,9 @@ from tools.run_course_swinl_rgb import PHYSICAL_GPUS, PER_RANK_BATCHES, SMOKE_TA
 from rgbd_seg.course_resolution import rank_batches
 
 ROOT = Path(__file__).resolve().parents[1]
-ARCHIVE = '/data/yinli/workspace/downloads/buaa_image_segmentation/blender.zip'
 
 
+@needs_checkpoint('large')
 class LargeRGBTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -39,6 +40,7 @@ class LargeRGBTests(unittest.TestCase):
         self.assertTrue(torch.equal(classifier.weight, model.class_predictor.weight))
         self.assertTrue(torch.equal(classifier.bias, model.class_predictor.bias))
 
+    @needs_archive
     def test_real_training_reads_rgb_and_targets_without_depth_pixels(self):
         original = ZipFile.read
         def read(archive, name, *args, **kwargs):
@@ -63,6 +65,10 @@ class LargeRGBTests(unittest.TestCase):
             self.assertAlmostEqual(group['base_lr'], 2e-5 if group['backbone'] else 2e-4)
         for step in range(438 * 15):
             self.assertEqual(rgb_schedule(step, 438*15), rgbd_schedule(step, 438*15))
+        del optimizer
+
+    @needs_experiment('course_swinl_depth_no_k_v1/swinl_depth_no_k/base15/initialization.json')
+    def test_rgb_and_rgbd_initialization_provenance(self):
         prior = json.loads((ROOT / 'reports/course_swinl_depth_no_k_v1/swinl_depth_no_k/base15/initialization.json').read_text())
         self.assertEqual(self.metadata['pretrained_sha256'], prior['pretrained_sha256'])
         for key in ('weights', 'no_object_weight', 'train_num_points', 'oversample_ratio',
@@ -70,8 +76,9 @@ class LargeRGBTests(unittest.TestCase):
             self.assertEqual(self.metadata['loss'][key], prior['loss'][key])
         for key in ('mean', 'std', 'shortest_edge', 'longest_edge'):
             self.assertEqual(self.metadata['preprocess'][key], prior['preprocess'][key])
-        del optimizer
 
+
+class LargeBatchTests(unittest.TestCase):
     def test_engineering_and_full_training_cover_every_image_on_all_ranks(self):
         self.assertEqual(len(PHYSICAL_GPUS), len(PER_RANK_BATCHES))
         self.assertEqual(sum(PER_RANK_BATCHES) * 3, 33)

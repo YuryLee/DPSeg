@@ -1,0 +1,58 @@
+{
+  "repository": "Lemma456/DPSeg",
+  "revision": "weights-v2",
+  "commit": "a5df89142e51655228e1a5c3445214223addf2f0",
+  "checked_utc": "2026-12-12T18:14:20.433822+00:00",
+  "weights_v1_preserved": "9ea4aeffb67e96e3ebadcee408f749835290a70e",
+  "public": true,
+  "weights": 3,
+  "tensor_count": 2328,
+  "assets": [
+    {
+      "filename": "swin-large/dpseg_points_swin_l_e06.safetensors",
+      "bytes": 1991056,
+      "sha256": "87fb391deca48c0451d4b9ac5309448e0055c0540aa0c7cabb7f71e3e06ddff8",
+      "verified": "remote_lfs_sha256"
+    },
+    {
+      "filename": "swin-large/dpseg_rgbd_swin_l_depth_e15.safetensors",
+      "bytes": 1852027852,
+      "sha256": "010a20a0535ff09d9602a38e2b17366b7f9a177df0029612fbbea3e899d1612f",
+      "verified": "remote_lfs_sha256"
+    },
+    {
+      "filename": "swin-large/dpseg_rgb_swin_l_e15.safetensors",
+      "bytes": 866107752,
+      "sha256": "51e16f006d1b97684fe95d3d5471165430dc07b1a7b6e0545d2ea3b862c766a1",
+      "verified": "remote_lfs_sha256"
+    },
+    {
+      "filename": "README.md",
+      "bytes": 4122,
+      "sha256": "8590e89cda25f028d04db51a68a9869a0f3117bdfd50f9716038654a2003c79b",
+      "verified": "remote_git_blob_sha1_and_local_sha256"
+    },
+    {
+      "filename": "swin-large/dpseg_large.json",
+      "bytes": 4449,
+      "sha256": "5f61807775d57525898ba1cc2a5b21ef64c93501c9c217902ce99d2e4b7b16c1",
+      "verified": "remote_git_blob_sha1_and_local_sha256"
+    },
+    {
+      "filename": "swin-large/SHA256SUMS.txt",
+      "bytes": 390,
+      "sha256": "a423abc1237ea31bef6c8ea9da68026b81333e4ad45b22439569a6e3b19bd5d5",
+      "verified": "remote_git_blob_sha1_and_local_sha256"
+    }
+  ],
+  "mirror_check": {
+    "endpoint": "https://hf-mirror.com",
+    "system_downloader": "curl",
+    "proxy": false,
+    "tls_verified": true,
+    "temporary_dns_override_on_redirect": true,
+    "verified_headers": 3,
+    "downloaded_and_verified": "swin-large/dpseg_points_swin_l_e06.safetensors",
+    "sha256": "87fb391deca48c0451d4b9ac5309448e0055c0540aa0c7cabb7f71e3e06ddff8"
+  }
+}

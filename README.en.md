@@ -8,18 +8,20 @@
 
 DPSeg segments individual electronic components in densely packed scenes. Two **Swin-Large** encoders fuse RGB and depth features **without camera intrinsics**. The full image and overlapping tiles supply candidates for small objects. Depth-aware point refinement and probability-map refinement then sharpen their contours. [Method details](docs/technical_route.md)
 
-## Project video
+[Technical report (Chinese PDF)](https://yurylee.github.io/DPSeg/assets/dpseg-report.pdf) · [Swin-Large weights](https://huggingface.co/Lemma456/DPSeg/tree/weights-v2/swin-large) · [Accuracy and speed CSV](project-page/dist/results.csv)
 
-The 53-second film follows one component from its coarse mask to its refined contour at 00:15.65–00:27.05. [Watch the film](docs/media/dpseg-mask-refinement.mp4) · [Download the MP4 (1080p, 60 fps)](https://raw.githubusercontent.com/YuryLee/DPSeg/main/docs/media/dpseg-mask-refinement.mp4)
+[![DPSeg film cover with a predicted connector outline in cyan](project-page/dist/assets/dpseg-film-cover.jpg)](https://yurylee.github.io/DPSeg/en.html#video)
+
+[Watch the 53-second film](https://yurylee.github.io/DPSeg/en.html#video) · [Cover, prediction and ground truth](project-page/dist/assets/film-mask-check.webp) · [Download MP4](https://yurylee.github.io/DPSeg/assets/project.mp4)
 
 ## Quick links
 
 | Goal | Start here | What you get |
 |---|---|---|
 | View paper results | [Main results and ablations](#baselines-and-cumulative-ablations) · [Inference cost](#model-size-and-inference-cost) | Accuracy on 2,112 local test images and inference time on one A100. |
-| Reproduce the paper model | [Installation](#installation) · [Inference commands](#inference-with-the-full-swin-large-model) · [Weights and checksums](docs/model_weights.md) | Swin-Large with intrinsics-free depth. Requires the base model, point head, and course data on the experiment machine. |
-| Explore the demo | [Offline demo guide](docs/demo_usage.md) · [12 selected cases](docs/results/showcase_cases.md) | Compare RGB, depth, ground truth, and predictions. The demo uses the earlier Swin-Tiny + XYZ model with [public weights](https://huggingface.co/Lemma456/DPSeg). |
-| Get presentation materials | [Editable ablation table (Word)](docs/images/ablation_groups_current.docx) · [Materials index](docs/project_layout.md) | Download the table or the video above. The v9 manuscript and editable PowerPoint figures are on the project machine. |
+| Reproduce the paper model | [Installation](#installation) · [Inference](#inference-with-the-full-swin-large-model) · [Checksums](artifacts/protocols/dpseg_large.json) | Run S0–S4 on your own images. Full split evaluation requires the course archive. |
+| Explore the demo | [Interactive gallery](https://yurylee.github.io/DPSeg/en.html#cases) · [Local preview](project-page/README.md) | Compare ground truth and three Swin-Large models across six scenes and ten close-ups. |
+| Get presentation materials | [Report (PDF)](project-page/dist/assets/dpseg-report.pdf) · [Editable ablation table (Word)](docs/images/ablation_groups_current.docx) | The report, ablation table and project page are included in this repository. |
 
 ## Current configuration and results
 
@@ -56,47 +58,50 @@ The install command uses the TUNA PyPI mirror and unsets proxy variables for tha
 
 ## Model weights
 
-The public `weights-v1` release contains three checkpoints for the earlier **Swin-Tiny + XYZ** ablations (S0–S4), totaling approximately 518 MiB. It includes the RGB baseline at epoch 15, the RGB-D base model at epoch 15, and a checkpoint containing the standard and depth-aware point heads at epoch 6. Tiled inference and probability-map refinement use the same weights. [Hugging Face release](https://huggingface.co/Lemma456/DPSeg)
-
-The **Swin-Large model with intrinsics-free depth** used in the paper and its matching point head are stored in the local experiment directory. These checkpoints are separate from the public Tiny release. The weight manifest lists their paths and checksums. [Model weight details](docs/model_weights.md)
+Check the inference sources, architecture and pinned dependencies on CPU in a fresh checkout.
 
 ```bash
-python tools/fetch_released_weights.py # Three checkpoints for the earlier Tiny + XYZ ablations
+python tools/predict_dpseg.py check-manifest
 ```
+
+Download the selected files from [Hugging Face · weights-v2](https://huggingface.co/Lemma456/DPSeg/tree/weights-v2/swin-large) into `pretrained/dpseg_weights/swin-large/`.
+
+| Checkpoint | Used by |
+|---|---|
+| `dpseg_rgbd_swin_l_depth_e15.safetensors` | RGB-D base, S1–S4 |
+| `dpseg_points_swin_l_e06.safetensors` | Matched point heads, S2–S4 |
+| `dpseg_rgb_swin_l_e15.safetensors` | Independent RGB baseline, S0 only |
+
+**Full DPSeg needs only the first two files.** The bundled configuration lets you run inference without the original training protocols or COCO initialization. The [Swin-Tiny + XYZ release](https://huggingface.co/Lemma456/DPSeg/tree/weights-v1) uses different weights and a separate CLI.
 
 ## Inference with the full Swin-Large model
 
-The original experiment machine contains the Swin-Large base model, its point head, and the course dataset archive. Their default paths are specified in `configs/dpseg_current.json`. To verify the files and run two validation examples, use the following commands.
+Supply registered 1024 × 1024 RGB and single-channel uint16 camera-axis depth images. Use the actual metres per stored unit for `--depth-scale-m`. The example uses 0.0001. The invalid depth code defaults to zero.
 
 ```bash
 python tools/predict_dpseg.py check-manifest --verify-weights
-CUDA_VISIBLE_DEVICES=0 python tools/predict_dpseg.py dataset \
-  --split val --indices 0,644 --output outputs/dpseg_current_examples
+CUDA_VISIBLE_DEVICES=0 python tools/predict_dpseg.py pair \
+  --rgb rgb.png --depth depth.png --depth-scale-m 0.0001 \
+  --output outputs/pair
 ```
 
-To generate predictions for the entire test set, write the submission CSV, and compute local metrics, run the following command.
+S4 is the default. Pass `--stage S0` through `--stage S4` to select a row of the table below. S0 reads RGB only. Choose a new output folder for each run. It contains `predictions.jsonl`, `submission.csv`, `csv_validation.json` and `run.json`. Only a complete test CSV is suitable for submission.
+
+**With the course archive**, you can inspect two validation images or evaluate the complete labeled local test split.
 
 ```bash
 CUDA_VISIBLE_DEVICES=0 python tools/predict_dpseg.py dataset \
-  --split test --all --evaluate --output outputs/dpseg_current_test
-```
+  --archive /path/to/blender.zip --split val --indices 0,644 --output outputs/examples
 
-Set `CUDA_VISIBLE_DEVICES` to an available GPU and choose a new output directory. Each run writes `predictions.jsonl`, `submission.csv`, RLE validation results, and a run record. A competition submission requires a CSV covering the entire test set. The default configuration uses four 640×640 tiles with 40% overlap and the current candidate-merging strategy. To compare overlap settings, pass `--overlap` with a value of `0`, `0.2`, `0.4`, `0.6`, or `0.8`. All settings cover the full image with four tiles, so changing the overlap also changes the tile size.
-
-To run the model from a different location, specify the dataset archive with `--archive`. The files passed to `--base-weights` and `--head-weights` must match the recorded Swin-Large checksums. The original training protocols and the directory containing the public initialization weights are also required.
-
-To evaluate the full validation set with the same configuration, run the command below. The output file `evaluation.json` reports validation APₛ under `metrics.mask_ap_small` and overall mask AP under `metrics.mask_ap`.
-
-```bash
 CUDA_VISIBLE_DEVICES=0 python tools/predict_dpseg.py dataset \
-  --split val --all --evaluate --output outputs/dpseg_current_val
+  --archive /path/to/blender.zip --split test --all --evaluate --output outputs/test
 ```
+
+For the validation split, use `--split val` with a new output directory. Omit `--evaluate` to skip scoring. The course ZIP differs from Kaggle’s unlabeled test package. The optional `--overlap` settings (0, 0.2, 0.4, 0.6, 0.8) also change crop size at a fixed count of four tiles.
 
 ## Demo and paper materials
 
-The offline case viewer (`outputs/course_showcase_test_v1/index.html`) and its distribution archive (`outputs/DPSeg_case_demo_v1.zip`) contain RGB and depth images, ground-truth masks, and precomputed predictions. Both the offline examples and the course web demo use the **earlier Swin-Tiny + XYZ model**. To reproduce the **Swin-Large results with intrinsics-free depth** from the paper, use the command-line inference procedure above. [Demo guide](docs/demo_usage.md)
-
-On the original experiment machine, the v9 manuscript is stored at `deliverables/01_论文_v9.docx`. This directory also contains v8 and its revision notes, the v31 figures, and tables for the five ablation groups. Git ignores these local deliverables. [Materials and version history](docs/project_layout.md)
+The [interactive gallery](https://yurylee.github.io/DPSeg/en.html#cases) presents precomputed RGB images, ground truth and three models. Select a crop, copy an instance link or zoom into the method diagram. [Local preview](project-page/README.md) · [Earlier Tiny demo](docs/demo_usage.md) · [Report and figures](docs/project_layout.md)
 
 ## Experimental results
 
@@ -175,7 +180,7 @@ Both configurations use the same Swin-Large weights. The full validation scores 
 
 | Swin-Large inference configuration | Local test APₛ / AP | Full validation APₛ / AP | Kaggle `rgb-d-333` public / private APₛ |
 |---|---|---|---|
-| Full-image priority, truncation handling, and cross-view agreement (current S4) | **0.528710 / 0.887453** | Full evaluation pending | No successful team submission recorded for this configuration |
+| Full-image priority, truncation handling, and cross-view agreement (current S4) | **0.528710 / 0.887453** | No full evaluation recorded | No successful team submission recorded for this configuration |
 | Merge by original prediction score (previously submitted) | 0.525286 / 0.880289 | 0.702910 / 0.885717 | **0.56785 / 0.50782** (submission 57967712) |
 
 [Previous merge strategy](docs/results/swinl_depth_no_k.md) · [Kaggle submission record](docs/results/kaggle_swinl_depth_no_k_rgb_d_333.json)
@@ -189,20 +194,26 @@ Both configurations use the same Swin-Large weights. The full validation scores 
 | Train the base model or point head and evaluate the full system | [Base model](tools/run_course_depth_backbone.py) / [Point head and evaluation](tools/run_course_depth_backbone_system.py) |
 | Train the RGB Mask2Former baseline | [tools/run_course_swinl_rgb.py](tools/run_course_swinl_rgb.py) |
 | Verify and generate the main accuracy and efficiency tables | [tools/publish_course_cumulative_tables.py](tools/publish_course_cumulative_tables.py) |
+| Retest fixed UOAIS weights | [tools/retest_dpseg_uoais_weights.py](tools/retest_dpseg_uoais_weights.py) |
 | Browse modules, scripts, and earlier workflows | [Project layout](docs/project_layout.md) / [Script index](tools/README.md) |
 
 The Swin-Large training scripts use the original experiment protocols and require the dataset, initialization weights, and configurations. The reproduction guide covers relocating the earlier Swin-Tiny weights, training the point head on four GPUs, and evaluating the full validation set. [Reproduction guide](docs/reproduction.md) · [Training protocols](artifacts/protocols)
 
-The verification record covers software checks, reproduction from a different directory, and browser checks for the demo. The command below runs the portability tests. [Verification record](docs/results/software_checks.json)
+### Repository checks
+
+The [inference parity check](docs/results/dpseg_large_inference_check.json) compares two images per stage across S0–S4. All 683 predicted instances match the archived categories, masks, scores and ordering. This checks the weight conversion and inference path.
 
 ```bash
-python -m unittest tests.test_course_portable -v
+python -m unittest discover -s tests
+node project-page/render.mjs --check
 ```
+
+Integration tests requiring optional training assets, the course ZIP or previous experiment records report skips when those files are absent. Add `-v` for individual reasons. [Project page checks](project-page/README.md) · [Earlier verification record](docs/results/software_checks.json)
 
 ## Scope of the results
 
 The course experiments used a fixed training budget and one random seed. The epoch-6 point head performed best among the checkpoints compared. Establishing convergence or statistical significance would require additional evidence. The main table reports cumulative ablations (S0–S4). All five configurations were evaluated on the full local test set and timed under the same protocol. Seven supplementary configurations examine the effects of removing individual modules.
 
-The current merging strategy was selected after exploratory comparisons on the local test set. A full validation score for this strategy is still pending. Kaggle public leaderboard scores come from separate competition submissions.
+The current merging strategy was selected after exploratory comparisons on the local test set. No full validation score for this strategy is available. Kaggle public leaderboard scores come from separate competition submissions.
 
 The course adaptation differs from the original DA-Fusion configuration. Third-party code retains its respective licenses. The dataset is distributed through the course. [Method and implementation details](docs/dafusion_method_contract.md) · [Trained weights](docs/model_weights.md)

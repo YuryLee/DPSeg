@@ -2,11 +2,18 @@
 
 代码使用显式文件路径，数据和训练权重可以放在项目目录外。加载时会核对文件、源码、模型结构和张量摘要。
 
-## 当前最佳 Large＋无内参所需文件
+## 当前 Swin-Large 无内参配置
 
-当前模型输入为 RGB、原始 uint16 深度及有效性，按逐图 `depth_scale_m` 换算为米；不读取或估计相机内参。需准备课程数据、与训练一致的公开 COCO Swin-L 初始化目录，以及配套的第 15 轮基座和第 6 轮点头。
+| 任务 | 需要准备的文件 |
+|---|---|
+| 源码校验 | 安装 [requirements.txt](../requirements.txt) 后运行 `python tools/predict_dpseg.py check-manifest` |
+| 自有图像推理 | [Swin-Large 权重](model_weights.md)、已对齐的 1024 × 1024 RGB 和 uint16 深度 PNG、深度换算系数 |
+| 复评某个划分 | 上述权重和原版课程 `blender.zip`，评分还需有对应 COCO 标注 |
+| 原实验完整审计或重训 | 另需原始训练协议、评测记录和 COCO Swin-Large 初始化目录 |
 
-本机基座为 `reports/course_swinl_depth_no_k_v1/swinl_depth_no_k/base15/final.pt`，点头为 `reports/course_swinl_depth_no_k_v1/swinl_depth_no_k/points6/heads_epoch_06.pt`，完整评测协议为同组 `protocol_system.json`。权重暂存本机；Git 仅保存代码及[结果和校验值摘要](results/swinl_depth_no_k.json)。现有 Hugging Face `weights-v1` 对应下方原 Tiny 消融。[权重说明](model_weights.md) · [复现入口](reproduction.md)。
+公开推理使用[内置配置](../artifacts/protocols/dpseg_large.json)构造模型。深度值按每张图的 `depth_scale_m` 换算为米。无效深度编码由 `depth_invalid_code` 指定。训练和推理都无需相机内参。[命令与输入格式](reproduction.md)
+
+原实验机的基座、点头和证据文件路径仅用于追溯，可查阅[实验清单](../configs/dpseg_current.json)。
 
 ## 原 Tiny＋XYZ 消融与 Demo 所需文件
 
@@ -17,7 +24,7 @@
 | `dpseg_rgbd_swin_t_1024_e15.pt` | 本轮冻结的 DA-Fusion 基座 | [Hugging Face权重](model_weights.md) |
 | `dpseg_points_base15_e06.pt` | 本轮选出的普通/深度两个点头 | [Hugging Face权重](model_weights.md) |
 
-主消融的RGB基线、上述RGB-D基座和点头可通过 `python tools/fetch_released_weights.py` 下载。本次仅发布当前五组主消融所需的三份权重。发布时只改文件名，原始字节和下列模型清单的SHA-256保持一致；五组主消融的对应关系见[模型权重说明](model_weights.md)。
+主消融的RGB基线、上述RGB-D基座和点头可通过 `python tools/fetch_released_weights.py` 下载。该 Tiny 版本发布了五组消融所需的三份权重。发布时只改文件名，原始字节和下列模型清单的SHA-256保持一致；五组主消融的对应关系见[模型权重说明](model_weights.md)。
 
 模型清单位于 [configs/course_e15_point.json](../configs/course_e15_point.json)，包含基座、点头、协议和张量的 SHA-256。协议原始字节保存在 [artifacts/protocols](../artifacts/protocols)，其中历史路径是实验记录；运行位置由命令行参数提供。
 

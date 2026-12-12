@@ -20,10 +20,10 @@
 
 ## 文件与核验
 
-- 本轮协议与结果：`/data/yinli/workspace/rgbd_instance_seg/reports/course_swinl_plain_point_v1`。
+- 本轮协议与结果：`reports/course_swinl_plain_point_v1`。
 - 普通点头CSV全量压缩RLE解码，且逐行绑定COCO评分所用JSONL；原图尺寸1024×1024、category_id=1、每图最多100实例。
-- 无点头 CSV：`/data/yinli/workspace/rgbd_instance_seg/reports/course_swinl_current_removal_v1/submissions/dpseg_swinl_depth_no_k_guarded640_without_point.csv`。
-- 普通点头 CSV：`/data/yinli/workspace/rgbd_instance_seg/reports/course_swinl_plain_point_v1/submissions/dpseg_swinl_depth_no_k_guarded640_plain_point_e06.csv`。
-- 深度点头 CSV：`/data/yinli/workspace/rgbd_instance_seg/reports/course_swinl_guarded_merge640_v1/submissions/dpseg_swinl_depth_no_k_guarded640_global_guard_edge_consensus.csv`。
+- 无点头 CSV：`reports/course_swinl_current_removal_v1/submissions/dpseg_swinl_depth_no_k_guarded640_without_point.csv`。
+- 普通点头 CSV：`reports/course_swinl_plain_point_v1/submissions/dpseg_swinl_depth_no_k_guarded640_plain_point_e06.csv`。
+- 深度点头 CSV：`reports/course_swinl_guarded_merge640_v1/submissions/dpseg_swinl_depth_no_k_guarded640_global_guard_edge_consensus.csv`。
 
 来源：ARS experiment-agent/run；协议SHA-256：`4f8306bc6aa498a251557fb31a7349874f3c939a183c0d5f22048c64192ae5b6`；状态：COMPLETED。

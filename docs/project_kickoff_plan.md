@@ -1,5 +1,7 @@
 # RGB-D 小目标实例分割项目：启动会与执行计划
 
+> 这份历史记录中的 `reports/` 路径指向实验机上的本地文件，未随仓库分发。公开结果见[当前累计消融](results/course_ablation_swinl_current.md)和[实验索引](README.md)。
+
 更新日期：2026-10-14  
 团队规模：10 人  
 文档用途：统一课程任务、说明已有进展、确定分工与实验路线，并作为启动会记录底稿。
@@ -328,15 +330,15 @@
 - [课程任务书文字版](task_original.txt)
 - [课程要求覆盖与现状](course_readiness.md)
 - [项目首页与完整实验入口](../README.md)
-- [冻结训练协议](../reports/course_finetune/protocol.json)
-- [全量比较结果](../reports/course_finetune/comparison_summary.json)
-- [独立结果核对](../reports/course_finetune/final_independent_review.json)
-- [训练损失图](../reports/course_finetune/figures/training_loss.png)
-- [逐轮验证 APₛ](../reports/course_finetune/figures/validation_ap_small.png)
-- [微调前后测试 APₛ](../reports/course_finetune/figures/test_ap_small_before_after.png)
-- [固定案例对照页](../reports/course_finetune/gallery/index.html)
-- [预测对照总图](../reports/course_finetune/gallery/contact_sheet.png)
-- [Mask R-CNN 提交文件](../reports/course_finetune/maskrcnn/test/submission.csv)
-- [Mask2Former 提交文件](../reports/course_finetune/mask2former/test/submission.csv)
+- 冻结训练协议（`reports/course_finetune/protocol.json`）
+- 全量比较结果（`reports/course_finetune/comparison_summary.json`）
+- 独立结果核对（`reports/course_finetune/final_independent_review.json`）
+- 训练损失图（`reports/course_finetune/figures/training_loss.png`）
+- 逐轮验证 APₛ（`reports/course_finetune/figures/validation_ap_small.png`）
+- 微调前后测试 APₛ（`reports/course_finetune/figures/test_ap_small_before_after.png`）
+- 固定案例对照页（`reports/course_finetune/gallery/index.html`）
+- 预测对照总图（`reports/course_finetune/gallery/contact_sheet.png`）
+- Mask R-CNN 提交文件（`reports/course_finetune/maskrcnn/test/submission.csv`）
+- Mask2Former 提交文件（`reports/course_finetune/mask2former/test/submission.csv`）
 
 固定案例页是自包含网页，可复制到会议电脑打开。历史本机服务地址不代表会议时仍在线，演示负责人需在现场设备上实际确认访问与推理。

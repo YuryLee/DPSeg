@@ -1,5 +1,6 @@
 """Behavioral checks for sampling quotas, loss gradients and inference isolation."""
 import unittest
+from tests.local_assets import needs_checkpoint
 from unittest.mock import patch
 
 import torch
@@ -102,6 +103,7 @@ class SamplingTests(unittest.TestCase):
                 with self.loss.bind_targets([torch.ones(1, 16, 16)], [areas]): pass
 
 
+@needs_checkpoint('tiny')
 class ModelIntegrationTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):

@@ -9,7 +9,7 @@ from rgbd_seg.course_archive import CourseArchive
 from rgbd_seg.course_depth_backbone_system import crop_sample
 from rgbd_seg.course_depth_backbone_points import PairedPointHeads
 
-ARCHIVE = '/data/yinli/workspace/downloads/buaa_image_segmentation/blender.zip'
+from tests.local_assets import ARCHIVE, needs_archive
 
 
 class DepthEncodingTests(unittest.TestCase):
@@ -76,6 +76,7 @@ class DepthEncodingTests(unittest.TestCase):
             for delta in values.values():
                 self.assertTrue(torch.equal(delta, torch.zeros_like(coarse)))
 
+    @needs_archive
     def test_real_loaders_do_not_call_camera_intrinsics(self):
         with patch('rgbd_seg.course_depth_backbone.camera_intrinsics', side_effect=AssertionError('K read')):
             dataset = CourseVariantDataset(ARCHIVE, split='train', augment=True, seed=17, encoding='depth')

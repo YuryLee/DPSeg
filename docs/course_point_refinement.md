@@ -1,8 +1,10 @@
 # DA-Fusion 点细化头实验
 
+> 这份历史记录中的 `reports/` 路径指向实验机上的本地文件，未随仓库分发。公开结果见[当前累计消融](results/course_ablation_swinl_current.md)和[实验索引](README.md)。
+
 **本轮已完成。** 完整测试集上，新增方案中最好的“深度点头＋概率深度细化＋小掩码保护”为 AP=0.83963、APₛ=0.38427；原整图概率深度方案 APₛ=0.37896。此前切片＋概率深度方案 APₛ=0.43686，仍保持更高的小目标指标。
 
-[完整最终报告：七组对照、五份 CSV、边界图与全部23组历史测试结果](/data/yinli/workspace/rgbd_instance_seg/reports/course_point_refinement/delivery_v1/report.md)
+完整最终报告：七组对照、五份 CSV、边界图与全部23组历史测试结果（`reports/course_point_refinement/delivery_v1/report.md`）
 
 本轮任务：尝试 PointRend 的可训练点细化思路，比较普通点头与加入显式局部深度信息的点头。训练、验证和测试结果分开记录。原有模型权重、切片实现和提交文件保持冻结。
 
@@ -59,8 +61,8 @@
 
 主要入口：
 
-- 冻结配置：[protocol_full_v1.json](/data/yinli/workspace/rgbd_instance_seg/reports/course_point_refinement/protocol_full_v1.json)
-- 运行状态：[supervisor.json](/data/yinli/workspace/rgbd_instance_seg/reports/course_point_refinement/formal_v1/supervisor.json)
+- 冻结配置：`reports/course_point_refinement/protocol_full_v1.json`
+- 运行状态：`reports/course_point_refinement/formal_v1/supervisor.json`
 - 完成后报告：`reports/course_point_refinement/formal_v1/experiment/comparison.md`
 - 完成后提交文件：`reports/course_point_refinement/formal_v1/experiment/test/<配置>/rgbd_dafusion_swin_t_1024_e05_*_head_eXX.csv`
 
@@ -80,7 +82,7 @@ CUDA_VISIBLE_DEVICES=3,5,6,7 OMP_NUM_THREADS=4 .venv/bin/python \
 
 第一轮完整验证集的普通点头 APₛ 为 0.434131，低于原模型的 0.466670。深度点头＋概率深度细化的整体 AP 为 0.840542，高于原概率深度版的 0.833506；APₛ 为 0.524666，略低于原概率深度版的 0.527199。第二轮继续按原配置训练。
 
-[配对几何诊断](/data/yinli/workspace/rgbd_instance_seg/reports/course_point_refinement/formal_v1/epoch1_geometry_diagnosis/diagnosis.md)固定基线预测实例与真实实例的 Hungarian 匹配，然后比较同一预测实例细化前后的掩码。在基线 IoU≥0.1 的 9,789 个小目标配对中，普通点头的平均 IoU 从 0.753226 降至 0.725080，很多预测掩码发生扩张。深度点头组合在中等目标上的平均 IoU 提高，但小目标仍存在被修坏的情况。
+配对几何诊断（`reports/course_point_refinement/formal_v1/epoch1_geometry_diagnosis/diagnosis.md`）固定基线预测实例与真实实例的 Hungarian 匹配，然后比较同一预测实例细化前后的掩码。在基线 IoU≥0.1 的 9,789 个小目标配对中，普通点头的平均 IoU 从 0.753226 降至 0.725080，很多预测掩码发生扩张。深度点头组合在中等目标上的平均 IoU 提高，但小目标仍存在被修坏的情况。
 
 这是几何诊断，不是 COCO AP 的重新分解。匹配忽略置信度顺序，诊断排除零面积和 crowd 标注；原正式评分仍保留全部原始标注及 COCO 匹配规则。
 
@@ -90,7 +92,7 @@ CUDA_VISIBLE_DEVICES=3,5,6,7 OMP_NUM_THREADS=4 .venv/bin/python \
 
 面积来自预测掩码，不读取 GT 面积。类别、置信度、实例数量和顺序不变。规则只设这一组阈值，不做网格搜索；其来源是第一轮验证诊断，在观察该保护版评分和任何点头测试评分之前固定。
 
-- 配置：[guard_v1/protocol.json](/data/yinli/workspace/rgbd_instance_seg/reports/course_point_refinement/guard_v1/protocol.json)。
+- 配置：`reports/course_point_refinement/guard_v1/protocol.json`。
 - 3 项检查覆盖小掩码回退、大掩码保留、单像素目标、IoU 恰好为 0.8 的边界，以及预测身份一致性。
 - 先检查第 1 轮保护版验证结果；最终使用原点头实验选定的同一轮权重。如果原实验选择第 2 轮，再用相同规则评测第 2 轮验证输出。不会依据保护版分数重新搜索点头轮次。
 - 在对应的验证结果上冻结保护版选择记录，然后应用于同一轮完整测试集预测，导出第 5 份点头相关 CSV。

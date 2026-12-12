@@ -2,7 +2,7 @@
 
 ## Material Passport
 
-- 来源：ARS experiment-agent；`/data/yinli/workspace/rgbd_instance_seg/reports/course_swinl_overlap_v1_recovery` 的真实推理与COCO评分。
+- 来源：ARS experiment-agent；`reports/course_swinl_overlap_v1_recovery` 的真实推理与COCO评分。
 - 核验状态：VERIFIED；协议SHA-256：`5ff36a1979a9f08d67270465352bd8f70337c3ccf524be0441e5ac380e519535`。
 - 范围：固定四切片、完整覆盖的探索性测试集比较；当前默认40%保持不变。
 
@@ -76,8 +76,8 @@
 
 ## CSV路径
 
-- **目标0%**：`/data/yinli/workspace/rgbd_instance_seg/reports/course_swinl_overlap_v1_recovery/submissions/dpseg_swinl_depth_no_k_overlap00.csv`
-- **目标20%**：`/data/yinli/workspace/rgbd_instance_seg/reports/course_swinl_overlap_v1_recovery/submissions/dpseg_swinl_depth_no_k_overlap20.csv`
-- **目标40%**（复用40%已完成结果）：`/data/yinli/workspace/rgbd_instance_seg/reports/course_swinl_guarded_merge640_v1/submissions/dpseg_swinl_depth_no_k_guarded640_global_guard_edge_consensus.csv`
-- **目标60%**：`/data/yinli/workspace/rgbd_instance_seg/reports/course_swinl_overlap_v1_recovery/submissions/dpseg_swinl_depth_no_k_overlap60.csv`
-- **目标80%**：`/data/yinli/workspace/rgbd_instance_seg/reports/course_swinl_overlap_v1_recovery/submissions/dpseg_swinl_depth_no_k_overlap80.csv`
+- **目标0%**：`reports/course_swinl_overlap_v1_recovery/submissions/dpseg_swinl_depth_no_k_overlap00.csv`
+- **目标20%**：`reports/course_swinl_overlap_v1_recovery/submissions/dpseg_swinl_depth_no_k_overlap20.csv`
+- **目标40%**（复用40%已完成结果）：`reports/course_swinl_guarded_merge640_v1/submissions/dpseg_swinl_depth_no_k_guarded640_global_guard_edge_consensus.csv`
+- **目标60%**：`reports/course_swinl_overlap_v1_recovery/submissions/dpseg_swinl_depth_no_k_overlap60.csv`
+- **目标80%**：`reports/course_swinl_overlap_v1_recovery/submissions/dpseg_swinl_depth_no_k_overlap80.csv`

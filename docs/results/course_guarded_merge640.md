@@ -4,7 +4,7 @@
 
 ## Material Passport
 
-- 来源：ARS experiment-agent；`/data/yinli/workspace/rgbd_instance_seg/reports/course_swinl_guarded_merge640_v1` 的真实推理、逐图核验与 COCO 评测。
+- 来源：ARS experiment-agent；`reports/course_swinl_guarded_merge640_v1` 的真实推理、逐图核验与 COCO 评测。
 - 核验状态：VERIFIED；协议 SHA-256：`faa7e01fd67b79b8a0715a3ef850690d132b6c5def23bf4f04413540ffca7808`。
 - 范围：固定权重、固定规则的探索性测试集对比；不作为验证集选出的最优配置，不替换默认。
 
@@ -76,10 +76,10 @@
 
 ## CSV 路径
 
-- **原完整 DPSeg（640，当前默认）**：`/data/yinli/workspace/rgbd_instance_seg/reports/course_swinl_removal_v1/submissions/dpseg_swinl_depth_no_k_removal_full.csv`
-- **可靠整图候选优先**：`/data/yinli/workspace/rgbd_instance_seg/reports/course_swinl_guarded_merge640_v1/submissions/dpseg_swinl_depth_no_k_guarded640_global_guard.csv`
-- **整图优先＋截断处理**：`/data/yinli/workspace/rgbd_instance_seg/reports/course_swinl_guarded_merge640_v1/submissions/dpseg_swinl_depth_no_k_guarded640_global_guard_edge.csv`
-- **整图优先＋跨视图一致性**：`/data/yinli/workspace/rgbd_instance_seg/reports/course_swinl_guarded_merge640_v1/submissions/dpseg_swinl_depth_no_k_guarded640_global_guard_consensus.csv`
-- **整图优先＋截断处理＋一致性**：`/data/yinli/workspace/rgbd_instance_seg/reports/course_swinl_guarded_merge640_v1/submissions/dpseg_swinl_depth_no_k_guarded640_global_guard_edge_consensus.csv`
-- **整图优先＋仅补充小目标切片候选**：`/data/yinli/workspace/rgbd_instance_seg/reports/course_swinl_guarded_merge640_v1/submissions/dpseg_swinl_depth_no_k_guarded640_small_tiles_only.csv`
-- **无切片（参考）**：`/data/yinli/workspace/rgbd_instance_seg/reports/course_swinl_removal_v1/submissions/dpseg_swinl_depth_no_k_removal_without_tiles.csv`
+- **原完整 DPSeg（640，当前默认）**：`reports/course_swinl_removal_v1/submissions/dpseg_swinl_depth_no_k_removal_full.csv`
+- **可靠整图候选优先**：`reports/course_swinl_guarded_merge640_v1/submissions/dpseg_swinl_depth_no_k_guarded640_global_guard.csv`
+- **整图优先＋截断处理**：`reports/course_swinl_guarded_merge640_v1/submissions/dpseg_swinl_depth_no_k_guarded640_global_guard_edge.csv`
+- **整图优先＋跨视图一致性**：`reports/course_swinl_guarded_merge640_v1/submissions/dpseg_swinl_depth_no_k_guarded640_global_guard_consensus.csv`
+- **整图优先＋截断处理＋一致性**：`reports/course_swinl_guarded_merge640_v1/submissions/dpseg_swinl_depth_no_k_guarded640_global_guard_edge_consensus.csv`
+- **整图优先＋仅补充小目标切片候选**：`reports/course_swinl_guarded_merge640_v1/submissions/dpseg_swinl_depth_no_k_guarded640_small_tiles_only.csv`
+- **无切片（参考）**：`reports/course_swinl_removal_v1/submissions/dpseg_swinl_depth_no_k_removal_without_tiles.csv`

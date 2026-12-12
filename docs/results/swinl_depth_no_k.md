@@ -1,4 +1,6 @@
-# 当前最佳：Swin-Large＋无内参 RGB-D 实例分割
+# 历史 Swin-Large 无内参配置与分数优先合并
+
+> 这份历史记录中的 `reports/` 路径指向实验机上的本地文件，未随仓库分发。公开结果见[当前累计消融](course_ablation_swinl_current.md)和[实验索引](../README.md)。
 
 > 版本说明：本页的完整配置使用旧分数优先合并，包括本页验证、本地测试与 Kaggle 成绩。2026-11-06 起当前完整版采用整图优先＋截断处理＋一致性，见[当前结果](course_ablation_swinl_current.md)；新合并尚无完整验证或 Kaggle 成绩。
 
@@ -42,14 +44,14 @@
 
 | 配置 | CSV | 字节数 | 实例数 |
 |---|---|---:|---:|
-| 基础配置 | [dpseg_swinl_depth_no_k_base15_native.csv](../../reports/course_swinl_depth_no_k_v1/submissions/dpseg_swinl_depth_no_k_base15_native.csv) | 40,311,368 | 116,324 |
-| 完整配置 | [dpseg_swinl_depth_no_k_base15_full.csv](../../reports/course_swinl_depth_no_k_v1/submissions/dpseg_swinl_depth_no_k_base15_full.csv) | 49,151,193 | 140,958 |
+| 基础配置 | `reports/course_swinl_depth_no_k_v1/submissions/dpseg_swinl_depth_no_k_base15_native.csv` | 40,311,368 | 116,324 |
+| 完整配置 | `reports/course_swinl_depth_no_k_v1/submissions/dpseg_swinl_depth_no_k_base15_full.csv` | 49,151,193 | 140,958 |
 
-- [两份 CSV 的独立复评](../../reports/course_swinl_depth_no_k_v1/swinl_depth_no_k/independent_audit.json)
-- [最终结果与 CSV 校验值](../../reports/course_swinl_depth_no_k_v1/comparison.json)
+- 两份 CSV 的独立复评（`reports/course_swinl_depth_no_k_v1/swinl_depth_no_k/independent_audit.json`）
+- 最终结果与 CSV 校验值（`reports/course_swinl_depth_no_k_v1/comparison.json`）
 - [随 Git 分发的结果、架构及权重摘要](swinl_depth_no_k.json)
-- [完整验证及测试指标](../../reports/course_swinl_depth_no_k_v1/swinl_depth_no_k/final_evaluation/comparison.json)
-- [验证集点头选择](../../reports/course_swinl_depth_no_k_v1/swinl_depth_no_k/points6/selection.json)
+- 完整验证及测试指标（`reports/course_swinl_depth_no_k_v1/swinl_depth_no_k/final_evaluation/comparison.json`）
+- 验证集点头选择（`reports/course_swinl_depth_no_k_v1/swinl_depth_no_k/points6/selection.json`）
 
 ## 新比赛 Kaggle 提交
 
@@ -59,12 +61,12 @@
 
 ## 运行文件
 
-- [实验计划](../../reports/course_swinl_depth_no_k_v1/plan.json)
-- [实时阶段](../../reports/course_swinl_depth_no_k_v1/queue.json)
-- [控制日志](../../reports/course_swinl_depth_no_k_v1/controller.log)
-- [通过的工程检查记录](../../reports/course_swinl_depth_no_k_v1/swinl_depth_no_k/engineering_gate.json)
-- [正式训练协议](../../reports/course_swinl_depth_no_k_v1/swinl_depth_no_k/protocol.json)
-- [工程检查协议](../../reports/course_swinl_depth_no_k_v1/swinl_depth_no_k/protocol_engineering.json)
+- 实验计划（`reports/course_swinl_depth_no_k_v1/plan.json`）
+- 实时阶段（`reports/course_swinl_depth_no_k_v1/queue.json`）
+- 控制日志（`reports/course_swinl_depth_no_k_v1/controller.log`）
+- 通过的工程检查记录（`reports/course_swinl_depth_no_k_v1/swinl_depth_no_k/engineering_gate.json`）
+- 正式训练协议（`reports/course_swinl_depth_no_k_v1/swinl_depth_no_k/protocol.json`）
+- 工程检查协议（`reports/course_swinl_depth_no_k_v1/swinl_depth_no_k/protocol_engineering.json`）
 - [四组已完成对比](depth_backbone_comparison.md)
 
 ## 比较范围

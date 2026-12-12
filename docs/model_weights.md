@@ -1,27 +1,43 @@
-# 模型权重下载与消融对应表
+# 模型权重与消融配置
 
-下载入口：[DPSeg Hugging Face模型仓库](https://huggingface.co/Lemma456/DPSeg)。仅发布主消融 S0–S4 对应的3份权重，共517.83 MiB。权重通过 Hugging Face 模型仓库分发，Git 仓库保存代码和文件清单。
+[当前 Large 文件](https://huggingface.co/Lemma456/DPSeg/tree/weights-v2/swin-large) · [原 Tiny 文件](https://huggingface.co/Lemma456/DPSeg/tree/weights-v1) · [如何运行](reproduction.md) · [原始评测表](results/course_ablation_swinl_current.md)
 
-固定版本为 `weights-v1`。三份权重的远端SHA-256与本地原件一致；点头已通过镜像直连重新下载并校验。详见[上传核验记录](results/model_weights_upload.json)。
+## 当前 Swin-Large 无内参配置
 
-## 当前完整版：Large＋无内参
+[迁移核验记录](results/dpseg_large_inference_check.json)包括五种配置的逐实例比对，以及单图和原始检查点的兼容性检查。
 
-当前配置采用双 Swin-Large、归一化 Z＋有效性输入、深度引导点细化、切片推理及概率图深度细化，训练与推理均无需相机内参。切片合并已切换为整图优先＋截断处理＋跨视图一致性，模型权重不变。本地测试 AP/APₛ 为 **0.887453/0.528710**。新配置尚无完整验证或 Kaggle 分数；历史公榜 **0.56785** 属于旧分数优先合并。
+**完整 DPSeg 只需要前两份文件。** 在 [Hugging Face](https://huggingface.co/Lemma456/DPSeg/tree/weights-v2/swin-large) 或下表镜像中选择文件，保存到仓库的 `pretrained/dpseg_weights/swin-large/`。若镜像重定向时出现证书错误，请检查下载域名的 DNS 解析，保留 HTTPS 证书校验。三个文件只含模型张量，完整的模型结构、预处理参数和文件 SHA-256 见[推理配置](../artifacts/protocols/dpseg_large.json)，远端核验见[发布记录](results/model_weights_large_upload.json)。
 
-本组权重保存在本机，尚未发布到现有 Hugging Face `weights-v1`。该版本中的 Tiny 权重对应下方原 S0–S4 实验。
+| 文件（镜像直链） | 大小 MiB | 用途 |
+|---|---:|---|
+| [dpseg_rgbd_swin_l_depth_e15.safetensors](https://hf-mirror.com/Lemma456/DPSeg/resolve/weights-v2/swin-large/dpseg_rgbd_swin_l_depth_e15.safetensors) | 1766.23 | S1–S4 共用的 RGB-D 第 15 轮基座 |
+| [dpseg_points_swin_l_e06.safetensors](https://hf-mirror.com/Lemma456/DPSeg/resolve/weights-v2/swin-large/dpseg_points_swin_l_e06.safetensors) | 1.90 | S2–S4 使用的第 6 轮点头 |
+| [dpseg_rgb_swin_l_e15.safetensors](https://hf-mirror.com/Lemma456/DPSeg/resolve/weights-v2/swin-large/dpseg_rgb_swin_l_e15.safetensors) | 825.98 | 仅 S0 使用的 RGB 第 15 轮基线 |
 
-| 文件，相对仓库根目录 | 用途 |
-|---|---|
-| `reports/course_swinl_depth_no_k_v1/swinl_depth_no_k/base15/final.pt` | 固定第 15 轮无内参 Large 基座 |
-| `reports/course_swinl_depth_no_k_v1/swinl_depth_no_k/points6/heads_epoch_06.pt` | 配套第 6 轮点细化头 |
+| 配置 | 模型和推理操作 | 输入 |
+|---|---|---|
+| S0 | RGB Mask2Former | RGB |
+| S1 | 多尺度 RGB-D 融合，整图预测 | RGB 和深度 |
+| S2 | 在 S1 上增加深度感知点细化 | 同 S1 |
+| S3 | 在 S2 上增加深度感知概率图细化 | 同 S1 |
+| S4 | 整图和四片共享模型，先合并候选，再做两步细化 | 同 S1 |
 
-基座 SHA-256 为 `9cb107dd389ee5df08cad28da63708a274cb45345cf566ee6f682be516f44af8`，点头为 `86124a11728e805a907e9cf41f9f4422a55787be482363e400b21901415d5783`。Large 点头读取 448 维细粒度特征，须与该基座配对。当前配置和提交 CSV 见[当前累计消融](results/course_ablation_swinl_current.md)，运行配置见 [dpseg_current.json](../configs/dpseg_current.json)。旧合并的验证、测试及提交信息保留在[历史实验记录](results/swinl_depth_no_k.md)。新合并不增加训练参数，也无需重新上传一份相同权重。
+点头文件同时保留普通和深度感知两个分支。S2–S4 使用深度感知分支，对应 448 维细粒度特征。历史效率表按实际使用的分支计量，其权重大小与发布的双分支文件略有不同。切片和概率图细化不增加参数。
 
-## 当前 Large 累计消融对应关系
+下载完成后运行校验。第一行验证完整方法所需的两份文件，第二行仅在需要 RGB 基线时运行。
 
-S0 使用本机 RGB Swin-Large 第 15 轮，路径为 `reports/course_swinl_rgb_v1/base15/final.pt`；S1 使用上方 RGB-D 基座；S2 增加配套深度点头；S3 增加概率图细化；S4 增加四个 640 切片和当前整图优先合并。S2–S4 共用同一套基座与点头。
+```bash
+python tools/predict_dpseg.py check-manifest --verify-weights
+python tools/predict_dpseg.py check-manifest --stage S0 --verify-weights
+```
+
+使用其他目录时，可在校验和推理时传 `--base-weights` 与 `--head-weights`。S0 的 `--base-weights` 指向 RGB 文件。S1–S4 也兼容哈希匹配的原始 RGB-D 训练检查点。默认优先使用发布文件，同名文件损坏时会停止。
+
+`weights-v2` 的当前合并策略在 2,112 张本地测试图上得到 APₛ **0.528710**、整体 AP **0.887453**。历史 Kaggle 成绩对应[先按分数合并的旧配置](results/swinl_depth_no_k.md)。
 
 ## 已发布的原 Tiny＋XYZ 消融 S0–S4
+
+以下均为早期 `weights-v1` 版本，三份文件合计约 518 MiB。[上传核验记录](results/model_weights_upload.json)。早期 S3 和 S4 的添加顺序与当前 Large 版本不同。
 
 | 实验 | 所需权重 | 推理设置 |
 |---|---|---|
@@ -41,7 +57,7 @@ S0 使用本机 RGB Swin-Large 第 15 轮，路径为 `reports/course_swinl_rgb_
 
 原 Tiny＋XYZ 主消融结果见[五步消融报告](results/progressive_ablation.md)。该组完整系统的本地测试 APₛ 为 0.488299，旧比赛 `rgb-d` 公榜为 0.52886；两个评分范围不同。
 
-## 下载与校验
+### Tiny 下载与校验
 
 在仓库根目录运行，默认通过 `hf-mirror.com` 镜像直连下载主消融三份权重，自动核对文件大小和SHA-256：
 
@@ -59,7 +75,7 @@ python tools/fetch_released_weights.py --verify-only
 
 所有权重保留原始checkpoint字节，只更换发布文件名；未量化、未裁剪、未重新序列化。可用 `torch.load(path, map_location="cpu", weights_only=True)` 读取，基座参数在 `model`，配对点头参数在 `heads`。它们是推理checkpoint，不含优化器和完整随机状态，不用于精确恢复中断训练。
 
-## 运行现有Demo
+### Tiny 离线演示
 
 还需课程数据与公开COCO初始化目录，准备方式见[文件说明](artifacts.md)。以下入口展示第15轮基座的六组整图方法：
 

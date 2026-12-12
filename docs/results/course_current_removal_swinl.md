@@ -31,4 +31,4 @@
 - 本轮协议（本机路径：`reports/course_swinl_current_removal_v1/protocol.json`），SHA256：`76e6aecb1f13ee0fe28dfddf80ae6477ff439b09d6201aeb7ece3a01a91df84a`。
 - 工程核验（本机路径：`reports/course_swinl_current_removal_v1/engineering_gate.json`）。
 - 当前完整版来源协议（本机路径：`reports/course_swinl_guarded_merge640_v1/protocol.json`）。
-- 本轮输出目录：`/data/yinli/workspace/rgbd_instance_seg/reports/course_swinl_current_removal_v1`。
+- 本轮输出目录：`reports/course_swinl_current_removal_v1`。

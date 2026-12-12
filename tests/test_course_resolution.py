@@ -2,6 +2,7 @@ import json
 from pathlib import Path
 import tempfile
 import unittest
+from tests.local_assets import needs_checkpoint
 
 import torch
 
@@ -73,6 +74,7 @@ class ResolutionTests(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     merge_shards(paths, [1, 2, 3], root/'invalid.jsonl')
 
+    @needs_checkpoint('tiny')
     def test_initial_weights_and_small_mask_preprocessing(self):
         from rgbd_seg.course_dafusion import build_trainable as original
         from rgbd_seg.course_resolution import build_trainable

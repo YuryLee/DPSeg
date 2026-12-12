@@ -2,10 +2,10 @@
 
 当前论文主表采用S0–S4累计添加模块的结果。已完成的[七组独立去除模块实验](course_baselines_removal_current.md)作为补充结果保留。配套[模型规模与推理开销](course_efficiency_swinl_current.md)使用相同五组配置和最终权重。
 
-## Material Passport
+## 结果来源与核验
 
 - 来源：已完成的 Swin-Large 累计消融和 640 切片合并对照；本次仅更新当前配置的结果呈现。
-- 选择日期：2026-11-06（Asia/Shanghai）；用户指定 `global_guard_edge_consensus` 为当前完整版。
+- 选择日期：2026-11-06（Asia/Shanghai）；完整方法采用 `global_guard_edge_consensus` 合并策略。
 - 核验：五行原始评分 JSON 与提交 CSV 的 SHA-256 均重新核对一致；全部指标从原结果直接读取，未重新训练或生成新指标。
 - 范围：完整本地测试集 2,112 张；新合并选择发生在查看探索性测试结果后，无验证集选优或统计显著性结论。
 
@@ -25,7 +25,7 @@ APₛ、ARₛ 分别表示小目标掩码平均精度和平均召回率，均在
 
 - **固定权重：** S0 为 RGB Mask2Former 第 15 轮；S1–S4 共用 RGB-D 第 15 轮基座，S2–S4 共用验证集选取的第 6 轮深度点头。RGB 与 RGB-D 均从相同公开 COCO Swin-Large 权重开始训练，使用完整训练集、15 轮和全局 batch 33。
 - **累计配置：** S2 为整图点细化；S3 在 S2 后增加概率图细化，不使用切片；S4 保留两种细化，增加整图＋四个重叠切片，并采用当前合并策略。因此 S3→S4 表示整套切片增强推理的增量，包含候选选择规则。完整系统先合并候选，再做来源视图点细化和原图概率图细化。
-- **选择依据：** 第 6 轮点头由完整验证集选择；当前合并策略由用户在查看探索性本地测试对比后指定。合并推理不读取 GT，但不能将此次配置选择称为验证集选优，或将该测试集称为从未查看的独立最终测试集。
+- **选择依据：** 第 6 轮点头由完整验证集选择；当前合并策略的选择参考了探索性的本地测试对比。合并推理不读取 GT，但不能将此次配置选择称为验证集选优，或将该测试集称为从未查看的独立最终测试集。
 - **比较范围：** RGB-D 增加独立深度编码器和融合模块，点头增加 6 轮训练，切片增加推理计算。结果来自单次 seed=17 训练，显卡与每卡批次分配存在差异；不构成统计显著性结论。
 
 S2 相对 S1 的 APₛ 变化为 **-0.004966**，整体 AP 变化为 **+0.017296**，不能概括为每个模块均提升小目标 AP。当前 S4 在这五行中的 APₛ、ARₛ 和 AP 均最高；相对 S1 分别提高 **+0.119913、+0.193310、+0.041826**，相对无切片 S3 分别提高 **+0.052326、+0.104965、+0.001385**。
@@ -40,11 +40,13 @@ S0–S3 直接保留[原 Swin-Large 累计消融](course_ablation_swinl.json)的
 
 ## 提交文件本机路径
 
-- **S0：** `/data/yinli/workspace/rgbd_instance_seg/reports/course_swinl_rgb_v1/submissions/mask2former_swinl_rgb_1024_e15.csv`
-- **S1：** `/data/yinli/workspace/rgbd_instance_seg/reports/course_swinl_depth_no_k_v1/submissions/dpseg_swinl_depth_no_k_base15_native.csv`
-- **S2：** `/data/yinli/workspace/rgbd_instance_seg/reports/course_swinl_report_ablation_v1/submissions/dpseg_swinl_depth_no_k_s2_depth_point.csv`
-- **S3：** `/data/yinli/workspace/rgbd_instance_seg/reports/course_swinl_report_ablation_v1/submissions/dpseg_swinl_depth_no_k_s3_depth_point_probability.csv`
-- **S4：** `/data/yinli/workspace/rgbd_instance_seg/reports/course_swinl_guarded_merge640_v1/submissions/dpseg_swinl_depth_no_k_guarded640_global_guard_edge_consensus.csv`
+以下为实验机上相对仓库根目录的本地路径。可下载[公开精度与效率表](../../project-page/dist/results.csv)。原始逐图提交文件未随仓库分发。
+
+- **S0：** `reports/course_swinl_rgb_v1/submissions/mask2former_swinl_rgb_1024_e15.csv`
+- **S1：** `reports/course_swinl_depth_no_k_v1/submissions/dpseg_swinl_depth_no_k_base15_native.csv`
+- **S2：** `reports/course_swinl_report_ablation_v1/submissions/dpseg_swinl_depth_no_k_s2_depth_point.csv`
+- **S3：** `reports/course_swinl_report_ablation_v1/submissions/dpseg_swinl_depth_no_k_s3_depth_point_probability.csv`
+- **S4：** `reports/course_swinl_guarded_merge640_v1/submissions/dpseg_swinl_depth_no_k_guarded640_global_guard_edge_consensus.csv`
 
 当前 S4 CSV 的 SHA-256 为 `6f75831ace88fa4145311b749311c70ff21ebeaf9640473f18cabc5238226024`。这些 CSV 与实际评分输入逐行绑定，完整 RLE 校验记录见原始实验报告。新合并 CSV 尚未提交 Kaggle；历史公榜 0.56785 属于原分数优先的跨视图掩码 IoU 合并。
 

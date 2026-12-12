@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Publish the completed Swin-L timing run in report/README tables."""
+"""Summarize the historical score-merge Swin-L timing run in its own report."""
 import argparse
 import csv
 import hashlib
@@ -24,6 +24,8 @@ def main():
     summary = json.loads((run/'summary.json').read_text())
     assert summary['status'] == 'completed'
     p, rows = summary['protocol'], summary['results']
+    if p.get('schema') != 'dpseg-swinl-efficiency-v1':
+        raise ValueError('Historical timing runs only. For guarded merging use publish_course_cumulative_tables.py.')
     assert [r['stage'] for r in rows] == list(range(5))
     assert all(e['exit_code'] == 0 for e in summary['exits'])
     for row in rows:
@@ -62,11 +64,13 @@ def main():
     for i, row in enumerate(rows):
         rounds = ' / '.join(f'{v:.1f}' for v in row['repeat_mean_ms'])
         distribution.append(f'| M{i} | {row["median_ms"]:.1f} | {row["p90_ms"]:.1f} | {rounds} | {row["mean_instances"]:.1f} |')
-    document = f'''# Swin-Large 模型规模与推理开销
+    document = f'''# 历史 Swin-Large 模型规模与推理开销
+
+本页采用原分数优先合并，当前结果见[累计效率表](course_efficiency_swinl_current.md)。
 
 ## Material Passport
 
-- 来源：academic-research-suite / experiment-agent，当前五组配置的实际测量。
+- 来源：academic-research-suite / experiment-agent，原五组配置的实际测量。
 - 测量日期：2026-11-05（北京时间）。
 - 状态：五组推理计时完成；RGB 权重阶段见下方说明。
 - 范围：Swin-Large＋无内参深度；不统计 GPU 峰值显存。
@@ -127,30 +131,9 @@ def main():
             writer.writerow([label,row['parameters']/1e6,row['checkpoint_bytes']/2**20,
                              row['mean_ms'],row['fps'],f'RGB epoch {p["rgb_epoch"]}' if row['stage']==0 else
                              'RGB-D epoch 15'+('; depth head epoch 6' if row['stage']>=2 else '')])
-    readme=ROOT/'README.md'
-    old=readme.read_text()
-    start,end='<!-- inference-efficiency:start -->','<!-- inference-efficiency:end -->'
-    body=f'''{start}
-### 模型规模与推理开销对比
-
-{condition}
-
-{table}
-
-{note}
-
-参数量包含冻结骨干；权重文件只计推理使用的基座和深度点头。概率图细化与切片不增加参数。计时包含预处理、模型、对应的细化/切片及 CPU COCO RLE 编码，不含磁盘读取、图像解码与模型加载。本次不统计 GPU 峰值显存。
-
-测量口径、共享服务器限制及逐轮结果见[当前效率报告](docs/results/course_efficiency_swinl.md)，另提供[CSV](docs/results/course_efficiency_swinl.csv)和[JSON](docs/results/course_efficiency_swinl.json)。[历史 Tiny＋XYZ 效率报告](docs/results/course_efficiency.md)保留原始测量，硬件和模块顺序与本表不同。
-{end}'''
-    left=old.index(start)
-    right=old.index(end)+len(end)
-    new=old[:left]+body+old[right:]
-    new=new.replace('下方效率表仍对应原 S0–S4。','下方效率表已更新为当前 Swin-Large＋无内参配置。')
-    readme.write_text(new)
     print(table)
     print(note)
-    print('Verified and wrote Markdown, CSV, JSON, and README.')
+    print('Wrote historical Markdown, CSV and JSON. Current result tables are unchanged.')
 
 
 if __name__=='__main__':

@@ -1,25 +1,47 @@
 # 训练与评测复现
 
-## 当前最佳 Large＋无内参入口
+## 当前 Large 推理与累计消融
 
-当前最佳模型以双 Swin-Large 融合 RGB 与归一化 Z＋有效性，训练和推理均不需要相机内参。基座训练 15 轮，冻结后训练 6 轮点细化头，仅用验证集选头；完整系统还包含整图与四个 640 切片及概率图深度细化。[设置与结果](results/swinl_depth_no_k.md) · [文件与权重](artifacts.md)。
-
-- 基座训练：`tools/run_course_depth_backbone.py`，配置 `backbone=large`、`depth_encoding=depth`。
-- 点头训练及完整系统评测：`tools/run_course_depth_backbone_system.py`，分别选择 `--mode points` 和 `--mode evaluate`。
-- 原实验控制程序：`tools/run_course_swinl_depth_no_k.py`，串联工程检查、正式训练、验证、测试与 CSV 独立复评；该程序绑定既有实验目录，须先按实际文件位置准备配置，避免覆盖完成的运行。
-
-在本组原始协议、配套权重和 COCO Swin-L 初始化目录均已准备好的环境中，可用以下命令重新评测。协议含数据路径、源码与权重摘要，新环境需要先核对这些依赖：
+按[安装说明](../README.md#安装)准备环境，在仓库根目录执行命令。推理使用单张 CUDA GPU。无模型文件时也能在 CPU 上核验源码和推理配置。
 
 ```bash
-CUDA_VISIBLE_DEVICES=0,2 python -m torch.distributed.run \
-  --standalone --nproc_per_node=2 tools/run_course_depth_backbone_system.py \
-  --protocol /path/to/protocol_system.json \
-  --base /path/to/large_no_k_base15.pt \
-  --heads /path/to/large_no_k_heads_epoch_06.pt \
-  --output outputs/large_no_k_evaluation --mode evaluate
+python tools/predict_dpseg.py check-manifest
 ```
 
-该入口对课程归档的完整 val/test 分别评价基础与完整配置，保存预测并导出测试 CSV。输入读取与切片过程不接收 `camera_K`。[无内参和模态对齐检查](../tests/test_course_depth_backbone.py)。
+按[权重表](model_weights.md)放好文件。当前默认 S4 使用第 15 轮 RGB-D 基座和第 6 轮深度点头，无需 COCO 初始化目录、训练日志或相机内参。仓库中的[推理配置](../artifacts/protocols/dpseg_large.json)保存网络结构、预处理、训练权重与纯张量权重的对应关系，并保存有序测试图像 ID 的摘要。
+
+### 单张输入
+
+RGB 图和深度图都应为 1024 × 1024 并逐像素对齐。深度图为相机光轴 Z 的单通道 uint16 PNG。每个存储单位换算成米的系数必须显式传入。下例使用每单位 0.1 毫米，深度值 0 表示无效。
+
+```bash
+python tools/predict_dpseg.py check-manifest --verify-weights
+CUDA_VISIBLE_DEVICES=0 python tools/predict_dpseg.py pair \
+  --rgb rgb.png --depth depth.png --depth-scale-m 0.0001 --depth-invalid 0 \
+  --image-id 1 --stage S4 --output outputs/example_s4
+```
+
+指定 `--stage S0`、`S1`、`S2`、`S3` 或 `S4` 可复现[累计消融](results/course_ablation_swinl_current.md)。S0 只传 `--rgb`，使用独立的 RGB 权重。S1–S3 运行整图，S4 同时运行整图与角部四个 640×640 切片，按 `global_guard_edge_consensus` 合并候选后再细化掩码。S4 支持 `--overlap` 取 0、0.2、0.4、0.6、0.8，默认 0.4。四片固定时，重叠率、裁剪尺寸和放大倍数一起变化。
+
+### 课程归档
+
+```bash
+CUDA_VISIBLE_DEVICES=0 python tools/predict_dpseg.py dataset \
+  --archive /path/to/blender.zip --split val --indices 0,644 --output outputs/val_subset
+CUDA_VISIBLE_DEVICES=0 python tools/predict_dpseg.py dataset \
+  --archive /path/to/blender.zip --split test --all --evaluate --output outputs/test_s4
+```
+
+`--indices` 是从 0 开始的位置，输出顺序遵循归档。完整验证集改用 `--split val --all --evaluate`。本地测试评分依赖带 GT 的课程归档。无标注的 Kaggle 文件不能用于计算本地指标。可加 `--verify-archive` 校验归档的全部字节，默认仅检查元数据与测试顺序。
+
+新建的输出目录包含运行记录 `run.json`、配置快照、逐图 `predictions.jsonl`、`submission.csv` 和校验结果。仅完整测试划分的 CSV 可用于整组提交。带评分的运行会另存 `evaluation.json`，其中 `metrics.mask_ap_small` 为 APₛ，`metrics.mask_ap` 为整体 AP。原始实验机可额外使用 `check-manifest --verify-evidence` 审计原始协议和已评分文件。
+
+### 训练与历史策略
+
+- [基座训练](../tools/run_course_depth_backbone.py)使用 `backbone=large` 和 `depth_encoding=depth`，共 15 轮。
+- [点头训练](../tools/run_course_depth_backbone_system.py)使用 `--mode points`。冻结基座训练 6 轮，仅用验证集选头。
+- [原训练控制器](../tools/run_course_swinl_depth_no_k.py)依赖原始训练协议、COCO 初始化和实验机目录。其中 `run_course_depth_backbone_system.py --mode evaluate` 使用[旧分数优先合并](results/swinl_depth_no_k.md)，本地测试 APₛ 为 0.525286。当前整图优先合并的 APₛ 为 0.528710，使用上方 `predict_dpseg.py`。
+- 可在有原始测速记录的机器上运行 `python tools/publish_course_cumulative_tables.py --run reports/course_efficiency_swinl_current/v1 --source-revision d08e016`。命令按测速时的 Git 文件逐一验证来源，仅执行读取。新测速与发布步骤见[效率记录](results/course_efficiency_swinl_current.md)。
 
 ## 原 Tiny＋XYZ 点头训练复现
 

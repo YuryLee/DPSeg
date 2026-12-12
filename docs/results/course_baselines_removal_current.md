@@ -37,19 +37,19 @@
 - 完整模型相对 **w/o 深度引导概率图细化**：APₛ **+0.066231**、ARₛ **+0.088070**、AP **+0.021579**。
 - 完整模型相对 **w/o 切片增强推理**：APₛ **+0.052326**、ARₛ **+0.104965**、AP **+0.001385**。
 
-RGB专属点头和原RGB-D点头分别按各自完整验证集结果选轮；移除融合同时改变基座表征、参数量和点头训练，不能将其差值解释为固定权重下关闭单个算子的效果。其他去除组使用固定权重。实验仅一次训练种子，不作统计显著性结论，也不预设每个模块一定使所有指标提高。当前合并由用户根据已查看的本地测试对比指定，尚无该完整配置的新验证集精度和Kaggle结果；五组累计配置的独立速度见[当前效率报告](course_efficiency_swinl_current.md)。默认继续保持640切片。
+RGB专属点头和原RGB-D点头分别按各自完整验证集结果选轮；移除融合同时改变基座表征、参数量和点头训练，不能将其差值解释为固定权重下关闭单个算子的效果。其他去除组使用固定权重。实验仅一次训练种子，不作统计显著性结论，也不预设每个模块一定使所有指标提高。合并策略的选择参考了本地测试结果，尚无该完整配置的新验证集精度和Kaggle结果；五组累计配置的独立速度见[当前效率报告](course_efficiency_swinl_current.md)。默认继续保持640切片。
 
 [完整定义、核验与CSV路径](course_baselines_removal_current.md) · [指标CSV](course_baselines_removal_current.csv) · [来源JSON](course_baselines_removal_current.json)。原[累计表](course_ablation_swinl_current.md)与[旧合并去除表](course_removal_swinl.md)保留作历史记录。
 
 ## 各配置提交CSV
 
-- **Mask2Former：** `/data/yinli/workspace/rgbd_instance_seg/reports/course_swinl_rgb_v1/submissions/mask2former_swinl_rgb_1024_e15.csv`
-- **DA-Fusion：** `/data/yinli/workspace/rgbd_instance_seg/reports/course_swinl_depth_no_k_v1/submissions/dpseg_swinl_depth_no_k_base15_native.csv`
-- **w/o RGB-D 融合：** `/data/yinli/workspace/rgbd_instance_seg/reports/course_swinl_without_rgbd_v1/submissions/dpseg_swinl_without_rgbd_fusion_guarded640.csv`
-- **w/o 深度感知点细化：** `/data/yinli/workspace/rgbd_instance_seg/reports/course_swinl_current_removal_v1/submissions/dpseg_swinl_depth_no_k_guarded640_without_point.csv`
-- **w/o 深度引导概率图细化：** `/data/yinli/workspace/rgbd_instance_seg/reports/course_swinl_current_removal_v1/submissions/dpseg_swinl_depth_no_k_guarded640_without_probability.csv`
-- **w/o 切片增强推理：** `/data/yinli/workspace/rgbd_instance_seg/reports/course_swinl_report_ablation_v1/submissions/dpseg_swinl_depth_no_k_s3_depth_point_probability.csv`
-- **DPSeg（完整模型）：** `/data/yinli/workspace/rgbd_instance_seg/reports/course_swinl_guarded_merge640_v1/submissions/dpseg_swinl_depth_no_k_guarded640_global_guard_edge_consensus.csv`
+- **Mask2Former：** `reports/course_swinl_rgb_v1/submissions/mask2former_swinl_rgb_1024_e15.csv`
+- **DA-Fusion：** `reports/course_swinl_depth_no_k_v1/submissions/dpseg_swinl_depth_no_k_base15_native.csv`
+- **w/o RGB-D 融合：** `reports/course_swinl_without_rgbd_v1/submissions/dpseg_swinl_without_rgbd_fusion_guarded640.csv`
+- **w/o 深度感知点细化：** `reports/course_swinl_current_removal_v1/submissions/dpseg_swinl_depth_no_k_guarded640_without_point.csv`
+- **w/o 深度引导概率图细化：** `reports/course_swinl_current_removal_v1/submissions/dpseg_swinl_depth_no_k_guarded640_without_probability.csv`
+- **w/o 切片增强推理：** `reports/course_swinl_report_ablation_v1/submissions/dpseg_swinl_depth_no_k_s3_depth_point_probability.csv`
+- **DPSeg（完整模型）：** `reports/course_swinl_guarded_merge640_v1/submissions/dpseg_swinl_depth_no_k_guarded640_global_guard_edge_consensus.csv`
 
 ## 更新与复核
 

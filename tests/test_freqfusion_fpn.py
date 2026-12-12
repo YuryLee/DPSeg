@@ -6,6 +6,7 @@ import io
 from pathlib import Path
 import types
 import unittest
+from tests.local_assets import needs_experiment
 import torch
 from torch import nn
 from torch.nn import functional as F
@@ -56,6 +57,7 @@ class FreqFusionTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             carafe(x, mask, 3, group=2)
 
+    @needs_experiment('v5/sources/freqfusion_FreqFusion.py')
     def test_author_root_fallback_interior_agreement(self):
         path = ROOT / 'reports/v5/sources/freqfusion_FreqFusion.py'
         spec = importlib.util.spec_from_file_location('freqfusion_author_fallback', path)
@@ -72,6 +74,7 @@ class FreqFusionTests(unittest.TestCase):
         for a, b in zip(ga, gb):
             torch.testing.assert_close(a, b)
 
+    @needs_experiment('v5/sources/freqfusion_mmdetection__mmdet__models__necks__FreqFusion.py')
     def test_complete_core_matches_pinned_author_with_manual_zero_carafe(self):
         path = ROOT/'reports/v5/sources/freqfusion_mmdetection__mmdet__models__necks__FreqFusion.py'
         code = path.read_text().replace('from mmcv.ops.carafe import normal_init, xavier_init, carafe\n', '')

@@ -1,5 +1,7 @@
 # BACE / FreqFusion 训练对照的复现入口
 
+> 这份历史记录中的 `reports/` 路径指向实验机上的本地文件，未随仓库分发。公开结果见[当前累计消融](results/course_ablation_swinl_current.md)和[实验索引](README.md)。
+
 本页说明 v5 已固定的运行方式；实测结论以 `reports/training_methods_result.md` 和 `reports/v5/trial_summary.json` 为准。协议在正式训练前保存于 [training_methods_protocol.md](training_methods_protocol.md)。这是一份 GraspNet 小子集上的工程适配，不是两篇论文的完整复现。
 
 ## 四组分别改变什么
@@ -13,7 +15,7 @@
 
 原 RGB 分支使用0.1倍学习率；原深度/预测头和新增 FreqFusion 参数使用全学习率。共享参数先加载，再初始化新增模块；原 FPN 卷积参数保持对象和名称。完整设置见协议和每组 `run.json`。
 
-BACE 以原始 mask logits 计算辅助项，不先变成概率。它没有新增边界二值标注，也不是仅在边界像素上计算损失。FreqFusion 使用完整核心，CARAFE 用零填充的纯 Torch 分块实现，并在训练反向时重算以控制显存。来源、差异和数学检查见 [BACE说明](../reports/v5/boundary_method_notes.md)与[FreqFusion说明](../reports/v5/freqfusion_implementation_audit.md)。
+BACE 以原始 mask logits 计算辅助项，不先变成概率。它没有新增边界二值标注，也不是仅在边界像素上计算损失。FreqFusion 使用完整核心，CARAFE 用零填充的纯 Torch 分块实现，并在训练反向时重算以控制显存。来源、差异和数学检查见 BACE说明（`reports/v5/boundary_method_notes.md`）与FreqFusion说明（`reports/v5/freqfusion_implementation_audit.md`）。
 
 ## 单组训练与评测
 

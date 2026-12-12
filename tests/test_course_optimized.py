@@ -1,6 +1,7 @@
 import gc
 from pathlib import Path
 import unittest
+from tests.local_assets import needs_checkpoint
 
 import torch
 
@@ -9,6 +10,7 @@ from rgbd_seg.course_optimized import build_trainable, FAMILIES, tensor_digest
 
 
 class SharedConstructionTests(unittest.TestCase):
+    @needs_checkpoint('tiny')
     def test_independent_methods_preserve_initial_weights_and_inference_resolution(self):
         torch.set_num_threads(2)
         checkpoint = Path(__file__).resolve().parents[1]/'pretrained/mask2former_swin_tiny_coco_instance'

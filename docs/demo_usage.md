@@ -1,10 +1,18 @@
 # 课程 Demo 使用说明
 
-本页现有图库和模型演示使用原 Tiny＋XYZ 的固定预测及权重。当前最佳方法已更新为 Large＋无内参 RGB-D 融合、深度点细化、切片和概率图细化，结果见[当前完整配置](results/course_ablation_swinl_current.md)；现有案例不能作为新 Large 模型的可视化预测。
+## 在线展示与本地预览
 
-## 推荐：带GT的案例展台
+[中文对比页](https://yurylee.github.io/DPSeg/#cases) · [English](https://yurylee.github.io/DPSeg/en.html#cases) · [论文 PDF](../project-page/dist/assets/dpseg-report.pdf)
 
-打开 `outputs/course_showcase_test_v1/index.html`，或下载 `outputs/DPSeg_case_demo_v1.zip`，解压后双击 `index.html`。网页自包含，离线即可使用。
+当前网页展示 6 个场景、10 个局部目标，分别对照 RGB、GT、Mask2Former、DA-Fusion 和 DPSeg。三种模型均用 Swin-Large。可以点击局部图逐张切换、复制当前实例链接或放大方法图。局部 IoU 是单个目标的最佳匹配程度，整组 AP 见[主表](results/course_ablation_swinl_current.md)。
+
+在仓库根目录运行 `python -m http.server 8000 --bind 127.0.0.1 --directory project-page/dist`，访问 [本机预览](http://127.0.0.1:8000/)。展示使用预先生成的预测，无需 GPU、数据集或服务端推理。用自己的图像预测请参考[单张推理](reproduction.md#单张输入)。
+
+## 早期 Tiny＋XYZ 线下展台
+
+以下 12 个案例和后续课程服务基于早期 Swin-Tiny＋XYZ。展台生成文件保存在实验机上，不随 Git 仓库分发。
+
+打开 `outputs/course_showcase_test_v1/index.html`，或从实验机复制 `outputs/DPSeg_case_demo_v1.zip`，解压后双击 `index.html`。网页自包含，离线即可使用。
 
 展示12个精选案例，包含分割良好的器件、小目标漏检、背景误检、边界偏差，以及完整方案仍未解决的漏检。详情见[案例清单](results/showcase_cases.md)。
 

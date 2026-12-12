@@ -101,12 +101,12 @@ env -u http_proxy -u https_proxy -u all_proxy -u HTTP_PROXY -u HTTPS_PROXY -u AL
 
 ## CSV 本机路径
 
-- **原完整 DPSeg（当前默认）：** `/data/yinli/workspace/rgbd_instance_seg/reports/course_swinl_removal_v1/submissions/dpseg_swinl_depth_no_k_removal_full.csv`
-- **提前 SAHI NMS（框 IoU）：** `/data/yinli/workspace/rgbd_instance_seg/reports/course_sahi_merge_v1/submissions/dpseg_swinl_depth_no_k_sahi_nms_iou_early.csv`
-- **延后掩码 NMS（顺序对照）：** `/data/yinli/workspace/rgbd_instance_seg/reports/course_sahi_merge_v1/submissions/dpseg_swinl_depth_no_k_mask_nms_late.csv`
-- **延后掩码 NMS＋多边形转换（表示对照）：** `/data/yinli/workspace/rgbd_instance_seg/reports/course_sahi_merge_v1/submissions/dpseg_swinl_depth_no_k_sahi_polygon_mask_nms_late.csv`
-- **延后 SAHI NMS（框 IoS）：** `/data/yinli/workspace/rgbd_instance_seg/reports/course_sahi_merge_v1/submissions/dpseg_swinl_depth_no_k_sahi_nms_ios_late.csv`
-- **延后 SAHI GreedyNMM（框 IoS）：** `/data/yinli/workspace/rgbd_instance_seg/reports/course_sahi_merge_v1/submissions/dpseg_swinl_depth_no_k_sahi_greedynmm_ios_late.csv`
+- **原完整 DPSeg（当前默认）：** `reports/course_swinl_removal_v1/submissions/dpseg_swinl_depth_no_k_removal_full.csv`
+- **提前 SAHI NMS（框 IoU）：** `reports/course_sahi_merge_v1/submissions/dpseg_swinl_depth_no_k_sahi_nms_iou_early.csv`
+- **延后掩码 NMS（顺序对照）：** `reports/course_sahi_merge_v1/submissions/dpseg_swinl_depth_no_k_mask_nms_late.csv`
+- **延后掩码 NMS＋多边形转换（表示对照）：** `reports/course_sahi_merge_v1/submissions/dpseg_swinl_depth_no_k_sahi_polygon_mask_nms_late.csv`
+- **延后 SAHI NMS（框 IoS）：** `reports/course_sahi_merge_v1/submissions/dpseg_swinl_depth_no_k_sahi_nms_ios_late.csv`
+- **延后 SAHI GreedyNMM（框 IoS）：** `reports/course_sahi_merge_v1/submissions/dpseg_swinl_depth_no_k_sahi_greedynmm_ios_late.csv`
 
 原始预测 CSV、权重和运行日志保留在本机；可分发的指标与核验索引见 [CSV](course_sahi_merge.csv) 和 [JSON](course_sahi_merge.json)。
 

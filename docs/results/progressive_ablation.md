@@ -65,11 +65,11 @@ RGB-D为此前完成的独立训练，显卡布局和局部batch划分与RGB不�
 
 每份文件均包含2,112张图，与该行评分使用的逐图预测完全一致。掩码为1024×1024的COCO压缩RLE，每图最多100实例。
 
-- **S0 Mask2Former fine-tune**：`/data/yinli/workspace/rgbd_instance_seg/reports/course_progressive_ablation/v1/evaluation/test/mask2former_finetune/dpseg_s0_swin_t_1024_e15_mask2former_finetune.csv`
-- **S1 + RGB-D 融合（DA-Fusion课程适配）**：`/data/yinli/workspace/rgbd_instance_seg/reports/course_progressive_ablation/v1/evaluation/test/rgbd_fusion/dpseg_s1_swin_t_1024_e15_rgbd_fusion.csv`
-- **S2 + 深度点细化**：`/data/yinli/workspace/rgbd_instance_seg/reports/course_progressive_ablation/v1/evaluation/test/depth_point/dpseg_s2_swin_t_1024_e15_depth_point.csv`
-- **S3 + 切片推理**：`/data/yinli/workspace/rgbd_instance_seg/reports/course_progressive_ablation/v1/evaluation/test/depth_point_tiled/dpseg_s3_swin_t_1024_e15_depth_point_tiled.csv`
-- **S4 + 概率图深度细化**：`/data/yinli/workspace/rgbd_instance_seg/reports/course_progressive_ablation/v1/evaluation/test/depth_point_tiled_probability/dpseg_s4_swin_t_1024_e15_depth_point_tiled_probability.csv`
+- **S0 Mask2Former fine-tune**：`reports/course_progressive_ablation/v1/evaluation/test/mask2former_finetune/dpseg_s0_swin_t_1024_e15_mask2former_finetune.csv`
+- **S1 + RGB-D 融合（DA-Fusion课程适配）**：`reports/course_progressive_ablation/v1/evaluation/test/rgbd_fusion/dpseg_s1_swin_t_1024_e15_rgbd_fusion.csv`
+- **S2 + 深度点细化**：`reports/course_progressive_ablation/v1/evaluation/test/depth_point/dpseg_s2_swin_t_1024_e15_depth_point.csv`
+- **S3 + 切片推理**：`reports/course_progressive_ablation/v1/evaluation/test/depth_point_tiled/dpseg_s3_swin_t_1024_e15_depth_point_tiled.csv`
+- **S4 + 概率图深度细化**：`reports/course_progressive_ablation/v1/evaluation/test/depth_point_tiled_probability/dpseg_s4_swin_t_1024_e15_depth_point_tiled_probability.csv`
 
 ## Kaggle提交
 

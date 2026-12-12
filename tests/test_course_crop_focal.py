@@ -4,6 +4,7 @@ from pathlib import Path
 import random
 import types
 import unittest
+from tests.local_assets import needs_checkpoint
 from unittest.mock import patch
 
 import torch
@@ -167,6 +168,7 @@ class FocalTests(unittest.TestCase):
         for gradient in torch.autograd.grad(sum(losses.values()),(masks,classes)):
             self.assertTrue(torch.isfinite(gradient).all())
 
+    @needs_checkpoint('tiny')
     def test_apply_preserves_all_model_tensors_and_preprocessing(self):
         from rgbd_seg.course_resolution import build_trainable
         from tools.run_course_resolution_ddp import model_digest

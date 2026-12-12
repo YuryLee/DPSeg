@@ -97,10 +97,11 @@
     "tools/check_course_prediction_reload.py": "740826a0edee9153ca5ce4cad354f478c35113bccc7a774f5d28a6cb4a5e7eef",
     "tools/evaluate_course_guarded_merge.py": "abd6d8b0f37835d68256989da4374b82597332b1c2fd1c16becea15fe3cea2a3",
     "rgbd_seg/course_dpseg.py": "9b4d7bb5ae890f74ac862af235975cf48211eff933feab1907f2a24a5698b1e3",
-    "tools/predict_dpseg.py": "b8661f4c8d74f848440bf2b6992d348288aa787163fc320dd8b8362de4e0aa2c"
+    "tools/predict_dpseg.py": "ded24d995acd4385a1e92006e3b8c729b6a7290513044f4bda8c3e1067df44fc",
+    "rgbd_seg/dpseg_inference.py": "c493d8d4717ea299701a55d79ef5fe169f4f5be406d3374ec2d0b971f39c1f8b"
   },
   "dataset": {
-    "archive": "/data/yinli/workspace/downloads/buaa_image_segmentation/blender.zip",
+    "archive": "../downloads/buaa_image_segmentation/blender.zip",
     "archive_sha256": "931708a0bbfbdc0908c3118098897fccf9a05e4f6d768758ba7328136898c94e",
     "split_counts": {
       "val": 2584,
@@ -438,12 +439,15 @@
     }
   },
   "adoption": {
-    "user_authorized": true,
     "historical_protocols_modified": false,
     "selected_from": "completed local test strategy comparison",
     "validation_full_split_retested_for_adopted_strategy": false,
     "kaggle_submission_retested_for_adopted_strategy": false,
     "new_cli_full_split_retested": false,
     "note": "The current default adopts the tested guarded640 strategy. The new CLI and other overlap settings do not inherit new full-val or Kaggle measurements."
+  },
+  "inference": {
+    "path": "artifacts/protocols/dpseg_large.json",
+    "sha256": "5f61807775d57525898ba1cc2a5b21ef64c93501c9c217902ce99d2e4b7b16c1"
   }
 }

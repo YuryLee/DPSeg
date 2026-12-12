@@ -9,6 +9,7 @@ import hashlib
 import json
 from pathlib import Path
 import statistics
+import subprocess
 from zoneinfo import ZoneInfo
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -30,7 +31,7 @@ def replace_block(text, start, end, body):
     return text[:text.index(start)] + start + '\n' + body.strip() + '\n' + end + text[text.index(end) + len(end):]
 
 
-def validate(run):
+def validate(run, *, source_revision=None):
     summary = read(run / 'summary.json')
     protocol = read(run / 'protocol.json')
     assert summary['status'] == read(run / 'status.json')['status'] == 'completed'
@@ -43,8 +44,19 @@ def validate(run):
     assert len(protocol['image_ids']) == len(set(protocol['image_ids'])) == 32
     assert protocol['repeats'] == 3 and protocol['warmup_images'] == 5
     assert all(x['exit_code'] == 0 for x in summary['exits']) and len(summary['exits']) == 5
+    if source_revision:
+        # Audit an archived run against its exact Git tree without rewriting the checkout.
+        revision = subprocess.check_output(
+            ['git', 'rev-parse', '--verify', '--end-of-options', source_revision + '^{commit}'],
+            cwd=ROOT, text=True).strip()
     for name, digest in protocol['sources'].items():
-        assert sha(ROOT / name) == digest, name
+        if source_revision:
+            raw = subprocess.check_output(['git', 'show', f'{revision}:{name}'], cwd=ROOT)
+            actual = hashlib.sha256(raw).hexdigest()
+        else:
+            actual = sha(ROOT / name)
+        if actual != digest:
+            raise ValueError(f'Frozen experiment source differs: {name}')
     for entry in protocol['weights'].values():
         assert Path(entry['path']).stat().st_size == entry['bytes'] and sha(entry['path']) == entry['sha256']
     main = read(protocol['main_table']['path'])
@@ -118,6 +130,22 @@ def status_block(text, sentence):
                          '<!-- current-comparison-status:end -->', sentence)
 
 
+def update_translated_table(text, header, table):
+    """Retain translated labels, copy exactly the verified numeric columns."""
+    start = text.index(header)
+    end = text.index('\n\n', start)
+    original, updated = text[start:end].splitlines(), table.splitlines()
+    if len(original) != 7 or len(updated) != 7:
+        raise ValueError(f'Expected a five-stage table after {header}')
+    for stage in range(5):
+        index = stage + 2
+        cells, values = original[index].split('|'), updated[index].split('|')
+        if len(cells) != len(values) or any(f'S{stage}' not in row[1] for row in (cells, values)):
+            raise ValueError(f'Unexpected table row S{stage}')
+        original[index] = '|'.join(cells[:2] + values[2:])
+    return text[:start] + '\n'.join(original) + text[end:]
+
+
 def publish(run, main, protocol, rows):
     docs = ROOT / 'docs/results'
     table, timing = accuracy_table(main), efficiency_table(rows)
@@ -140,9 +168,9 @@ def publish(run, main, protocol, rows):
 
 S1→S2的小目标APₛ下降0.004966，整体AP提高0.017296；本表反映各模块在既定组合下的累计变化。完整版相对DA-Fusion的APₛ、ARₛ、AP分别提高0.119913、0.193310、0.041826。
 
-{weight_note} 表中添加顺序用于实验对比；完整推理仍先合并候选，再做来源视图点细化及原图概率图细化。当前合并由用户根据已查看的本地测试对比指定，Kaggle与验证集成绩另行列报。
+{weight_note} 表中添加顺序用于实验对比；完整推理仍先合并候选，再做来源视图点细化及原图概率图细化。合并策略的选择参考了本地测试结果。Kaggle 与验证集成绩另行列报。
 
-[累计结果与五份CSV](docs/results/course_ablation_swinl_current.md) · [指标CSV](docs/results/course_ablation_swinl_current.csv) · [来源JSON](docs/results/course_ablation_swinl_current.json)。已完成的[七组独立去除模块实验](docs/results/course_baselines_removal_current.md)作为补充结果保留。'''
+[累计结果与五份提交文件记录](docs/results/course_ablation_swinl_current.md) · [指标CSV](docs/results/course_ablation_swinl_current.csv) · [来源JSON](docs/results/course_ablation_swinl_current.json)。已完成的[七组独立去除模块实验](docs/results/course_baselines_removal_current.md)作为补充结果保留。'''
     efficiency = f'''### 模型规模与推理开销对比
 
 {condition}
@@ -153,12 +181,12 @@ S1→S2的小目标APₛ下降0.004966，整体AP提高0.017296；本表反映�
 
 {scope}
 
-本轮五组统一实测，旧合并的4794.0 ms/图保留在历史报告中。测速样本与重复用于衡量运行时间，不构成新增完整验证集精度结果。
+旧合并的 4,794.0 ms/图保留在历史报告中。测速样本与重复用于衡量运行时间，不构成新增完整验证集精度结果。
 
 [当前效率报告](docs/results/course_efficiency_swinl_current.md) · [CSV](docs/results/course_efficiency_swinl_current.csv) · [JSON](docs/results/course_efficiency_swinl_current.json) · [历史效率记录](docs/results/course_efficiency_swinl.md)。'''
     backups = run / 'document_before'
     backups.mkdir(exist_ok=True)
-    paths = ['README.md', 'docs/README.md', 'docs/methods.md', 'docs/course_metric.md',
+    paths = ['README.md', 'README.en.md', 'docs/README.md', 'docs/methods.md', 'docs/course_metric.md',
              'docs/historical_results.md', 'docs/results/course_ablation_swinl_current.md',
              'docs/results/course_baselines_removal_current.md', 'docs/results/course_efficiency_swinl.md']
     for name in paths:
@@ -177,7 +205,11 @@ S1→S2的小目标APₛ下降0.004966，整体AP提高0.017296；本表反映�
                         '当前主表采用S0–S4累计式消融，五组完整本地测试与统一推理测速均已完成；七组独立去除实验保留作补充。当前合并尚无新的完整验证集精度结果。')
     text = text.replace('下方效率表保留 Swin-Large＋无内参的既有测量，并区分新旧合并。',
                         '下方效率表与当前累计主表的五组配置及最终权重一致。')
+    translated = ROOT / 'README.en.md'
+    english = update_translated_table(translated.read_text(), '| Method | APₛ', table)
+    english = update_translated_table(english, '| Configuration | Parameters (M)', timing)
     readme.write_text(text)
+    translated.write_text(english)
     sentence = ('当前主表采用S0–S4累计式消融；5组完整本地测试及统一推理测速均已完成。'
                 '7组独立去除模块实验作为补充保留。')
     for name in ('methods', 'course_metric', 'historical_results'):
@@ -227,7 +259,7 @@ S1→S2的小目标APₛ下降0.004966，整体AP提高0.017296；本表反映�
         distribution.append(f'| {label} | {row["median_ms"]:.1f} | {row["p90_ms"]:.1f} | {rounds} | {row["mean_instances"]:.1f} |')
     doc = f'''# 当前累计配置：模型规模与推理开销
 
-## Material Passport
+## 测量来源与核验
 
 - 来源：冻结的五组累计配置、最终权重与独立进程逐图计时。
 - 测量日期：{date}（Asia/Shanghai）。状态：五组已完成并核验。
@@ -285,11 +317,15 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--run', type=Path, required=True)
     parser.add_argument('--publish', action='store_true')
+    parser.add_argument('--source-revision', help='verify a historical run against this Git commit (read-only)')
     args = parser.parse_args()
+    if args.publish and args.source_revision:
+        parser.error('Publishing requires the current working tree. Use --source-revision for verification only.')
     run = args.run.resolve()
-    accuracy, protocol, rows = validate(run)
+    accuracy, protocol, rows = validate(run, source_revision=args.source_revision)
     if args.publish:
         publish(run, accuracy, protocol, rows)
+        subprocess.run(['node', 'project-page/render.mjs'], cwd=ROOT, check=True)
     print(efficiency_table(rows))
     print(json.dumps(dict(status='verified', rows=5, published=args.publish, run=str(run))))
 

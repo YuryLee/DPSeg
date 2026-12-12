@@ -1,5 +1,7 @@
 # 深度表示与骨干对比
 
+> 这份历史记录中的 `reports/` 路径指向实验机上的本地文件，未随仓库分发。公开结果见[当前累计消融](course_ablation_swinl_current.md)和[实验索引](../README.md)。
+
 ## Material Passport
 
 - Origin Skill: academic-research-suite / experiment-agent
@@ -34,23 +36,23 @@
 
 | 配置 | CSV 文件 | 字节数 | 预测实例数 |
 |---|---|---:|---:|
-| 无内参 Tiny 基础 | [dpseg_swint_depth_no_k_base15_native.csv](../../reports/course_depth_backbone_v1_gpu02/submissions/dpseg_swint_depth_no_k_base15_native.csv) | 44,306,235 | 121,775 |
-| 无内参 Tiny 完整 | [dpseg_swint_depth_no_k_base15_full.csv](../../reports/course_depth_backbone_v1_gpu02/submissions/dpseg_swint_depth_no_k_base15_full.csv) | 52,304,059 | 152,038 |
-| XYZ Large 基础 | [dpseg_swinl_xyz_base15_native.csv](../../reports/course_depth_backbone_v1_gpu02/submissions/dpseg_swinl_xyz_base15_native.csv) | 42,323,850 | 121,719 |
-| XYZ Large 完整 | [dpseg_swinl_xyz_base15_full.csv](../../reports/course_depth_backbone_v1_gpu02/submissions/dpseg_swinl_xyz_base15_full.csv) | 51,920,742 | 148,162 |
-| 无内参 Large 基础 | [dpseg_swinl_depth_no_k_base15_native.csv](../../reports/course_swinl_depth_no_k_v1/submissions/dpseg_swinl_depth_no_k_base15_native.csv) | 40,311,368 | 116,324 |
-| 无内参 Large 完整 | [dpseg_swinl_depth_no_k_base15_full.csv](../../reports/course_swinl_depth_no_k_v1/submissions/dpseg_swinl_depth_no_k_base15_full.csv) | 49,151,193 | 140,958 |
+| 无内参 Tiny 基础 | `reports/course_depth_backbone_v1_gpu02/submissions/dpseg_swint_depth_no_k_base15_native.csv` | 44,306,235 | 121,775 |
+| 无内参 Tiny 完整 | `reports/course_depth_backbone_v1_gpu02/submissions/dpseg_swint_depth_no_k_base15_full.csv` | 52,304,059 | 152,038 |
+| XYZ Large 基础 | `reports/course_depth_backbone_v1_gpu02/submissions/dpseg_swinl_xyz_base15_native.csv` | 42,323,850 | 121,719 |
+| XYZ Large 完整 | `reports/course_depth_backbone_v1_gpu02/submissions/dpseg_swinl_xyz_base15_full.csv` | 51,920,742 | 148,162 |
+| 无内参 Large 基础 | `reports/course_swinl_depth_no_k_v1/submissions/dpseg_swinl_depth_no_k_base15_native.csv` | 40,311,368 | 116,324 |
+| 无内参 Large 完整 | `reports/course_swinl_depth_no_k_v1/submissions/dpseg_swinl_depth_no_k_base15_full.csv` | 49,151,193 | 140,958 |
 
 每份均覆盖官方全部 2,112 个 image_id，顺序一致；只有 `image_id` 和 `PredictionString` 两列，单类 component（category_id=1），掩码为 1024×1024 COCO 压缩 RLE，每图至多 100 个实例，无预测时为 `[]`。六份 CSV 共 800,976 个掩码已在导出流程中逐个解码；独立复评程序从 CSV 读取并核对评分 JSONL，重新运行 COCO 评测。六组 AP、APₛ 与原评分的差异均为 0。
 
-- [四组独立复评及原方案对比](../../reports/course_depth_backbone_v1_gpu02/verified_comparison.json)
-- [独立复评汇总](../../reports/course_depth_backbone_v1_gpu02/verified_comparison.md)
-- [无内参 Tiny 两份 CSV 独立复评](../../reports/course_depth_backbone_v1_gpu02/swint_depth_no_k/independent_audit.json)
-- [XYZ Large 两份 CSV 独立复评](../../reports/course_depth_backbone_v1_gpu02/swinl_xyz/independent_audit.json)
-- [无内参 Large 两份 CSV 独立复评](../../reports/course_swinl_depth_no_k_v1/swinl_depth_no_k/independent_audit.json)
-- [第一组完整训练与测试核验](../../reports/course_depth_backbone_v1/swint_depth_no_k/first_arm_completion_audit.json)
-- [数据归档与选定权重一致性核验](../../reports/course_depth_backbone_v1_gpu02/dataset_checkpoint_integrity_audit.json)
-- [两项任务最终完成核验](../../reports/course_depth_backbone_v1_gpu02/final_completion_audit.json)
+- 四组独立复评及原方案对比（`reports/course_depth_backbone_v1_gpu02/verified_comparison.json`）
+- 独立复评汇总（`reports/course_depth_backbone_v1_gpu02/verified_comparison.md`）
+- 无内参 Tiny 两份 CSV 独立复评（`reports/course_depth_backbone_v1_gpu02/swint_depth_no_k/independent_audit.json`）
+- XYZ Large 两份 CSV 独立复评（`reports/course_depth_backbone_v1_gpu02/swinl_xyz/independent_audit.json`）
+- 无内参 Large 两份 CSV 独立复评（`reports/course_swinl_depth_no_k_v1/swinl_depth_no_k/independent_audit.json`）
+- 第一组完整训练与测试核验（`reports/course_depth_backbone_v1/swint_depth_no_k/first_arm_completion_audit.json`）
+- 数据归档与选定权重一致性核验（`reports/course_depth_backbone_v1_gpu02/dataset_checkpoint_integrity_audit.json`）
+- 两项任务最终完成核验（`reports/course_depth_backbone_v1_gpu02/final_completion_audit.json`）
 
 Tiny 无内参方案的原始权重、预测和核验记录位于本机 `reports/course_depth_backbone_v1/`；Large＋XYZ 与前四份统一命名的提交文件位于 `reports/course_depth_backbone_v1_gpu02/`；Large＋无内参的训练、最终评测及两份提交文件位于 `reports/course_swinl_depth_no_k_v1/`。这些大型本地文件不随 Git 仓库分发。历史阶段核验文件中的“测试未完成”等字段记录的是当时的核验范围，最终结果以本节六份 CSV 的独立复评为准。
 
@@ -64,7 +66,7 @@ Large＋XYZ 首次运行在 GPU 0、1；GPU 1 上另一个服务占用约 41 GB�
 
 每组基座训练 15 轮，固定第 15 轮用于比较；随后冻结基座训练点头 6 轮，只依据完整验证集选择点头。完整配置使用深度点头、整图与四个 640 切片，以及概率图深度细化。输入为 1024×1024，训练集 14,432 张、验证集 2,584 张、测试集 2,112 张。
 
-已重新校验 20,554,250,971 字节的课程归档，以及两组固定第 15 轮基座和选定第 6 轮点头共 4 份权重文件：全部校验值与锁定记录一致，核验时文件未发生变化，训练记录中的冻结源码校验值也已复查。详见[数据归档与最终权重文件一致性核验](../../reports/course_depth_backbone_v1_gpu02/dataset_checkpoint_integrity_audit.json)。这项核验覆盖文件身份；最终测试及四份 CSV 的独立复评也已完成，证据见下文。
+已重新校验 20,554,250,971 字节的课程归档，以及两组固定第 15 轮基座和选定第 6 轮点头共 4 份权重文件：全部校验值与锁定记录一致，核验时文件未发生变化，训练记录中的冻结源码校验值也已复查。详见数据归档与最终权重文件一致性核验（`reports/course_depth_backbone_v1_gpu02/dataset_checkpoint_integrity_audit.json`）。这项核验覆盖文件身份；最终测试及四份 CSV 的独立复评也已完成，证据见下文。
 
 比较限制：本次仅用种子 17。Large 与 Tiny 的公开预训练和窗口尺寸（12 与 7）也不同，因此不是只改变容量的严格消融。新实验的有效 batch 均为 33，但微批布局与历史实验不同，原生局部掩码损失归一化使梯度不保证完全等价。去内参同时改变了深度表示，具体见下一节。
 
@@ -91,17 +93,17 @@ Large＋XYZ 首次运行在 GPU 0、1；GPU 1 上另一个服务占用约 41 GB�
 
 完整配置也已完成全部 2,112 张测试图：AP 0.863532、APₛ 0.499089；CSV 为 51,920,742 字节、148,162 个预测。四份新 CSV 均已从 CSV 重新构建检测结果并独立运行 COCO 评测，AP 和 APₛ 与原评分结果的差异均为 0。
 
-- [最终基础配置完整验证](../../reports/course_depth_backbone_v1_gpu02/swinl_xyz/final_evaluation/val_native/evaluation.json)
-- [逐图预测与第 15 轮基座一致性核验](../../reports/course_depth_backbone_v1_gpu02/swinl_xyz/final_evaluation/val_native/base15_parity_audit.json)
-- [最终完整配置完整验证](../../reports/course_depth_backbone_v1_gpu02/swinl_xyz/final_evaluation/val_full/evaluation.json)
-- [最终完整配置验证覆盖与合并结果核验](../../reports/course_depth_backbone_v1_gpu02/swinl_xyz/final_evaluation/val_full/completion_audit.json)
-- [基础配置测试主评测](../../reports/course_depth_backbone_v1_gpu02/swinl_xyz/final_evaluation/test_native/evaluation.json)
-- [基础配置测试 CSV](../../reports/course_depth_backbone_v1_gpu02/swinl_xyz/final_evaluation/test_native/submission.csv)
-- [基础配置 CSV 导出与预测一致性核验](../../reports/course_depth_backbone_v1_gpu02/swinl_xyz/final_evaluation/test_native/export_audit.json)
+- 最终基础配置完整验证（`reports/course_depth_backbone_v1_gpu02/swinl_xyz/final_evaluation/val_native/evaluation.json`）
+- 逐图预测与第 15 轮基座一致性核验（`reports/course_depth_backbone_v1_gpu02/swinl_xyz/final_evaluation/val_native/base15_parity_audit.json`）
+- 最终完整配置完整验证（`reports/course_depth_backbone_v1_gpu02/swinl_xyz/final_evaluation/val_full/evaluation.json`）
+- 最终完整配置验证覆盖与合并结果核验（`reports/course_depth_backbone_v1_gpu02/swinl_xyz/final_evaluation/val_full/completion_audit.json`）
+- 基础配置测试主评测（`reports/course_depth_backbone_v1_gpu02/swinl_xyz/final_evaluation/test_native/evaluation.json`）
+- 基础配置测试 CSV（`reports/course_depth_backbone_v1_gpu02/swinl_xyz/final_evaluation/test_native/submission.csv`）
+- 基础配置 CSV 导出与预测一致性核验（`reports/course_depth_backbone_v1_gpu02/swinl_xyz/final_evaluation/test_native/export_audit.json`）
 
-- [完整配置测试主评测](../../reports/course_depth_backbone_v1_gpu02/swinl_xyz/final_evaluation/test_full/evaluation.json)
-- [完整配置 CSV 导出与预测一致性核验](../../reports/course_depth_backbone_v1_gpu02/swinl_xyz/final_evaluation/test_full/export_audit.json)
-- [Large 两份 CSV 独立 COCO 复评](../../reports/course_depth_backbone_v1_gpu02/swinl_xyz/independent_audit.json)
+- 完整配置测试主评测（`reports/course_depth_backbone_v1_gpu02/swinl_xyz/final_evaluation/test_full/evaluation.json`）
+- 完整配置 CSV 导出与预测一致性核验（`reports/course_depth_backbone_v1_gpu02/swinl_xyz/final_evaluation/test_full/export_audit.json`）
+- Large 两份 CSV 独立 COCO 复评（`reports/course_depth_backbone_v1_gpu02/swinl_xyz/independent_audit.json`）
 
 ## Swin-Large 基座完整验证记录
 
@@ -135,24 +137,24 @@ Large＋XYZ 首次运行在 GPU 0、1；GPU 1 上另一个服务占用约 41 GB�
 
 已从全部六轮实际验证结果重算选头规则：先比较 APₛ，再比较 AP，最后优先较早轮次，结果确认为第 6 轮，与锁定记录和实际点头文件校验值一致。完成的训练流程还检查了基座训练前后张量不变、没有基座梯度，以及两卡最终点头一致；核验程序复查了冻结源码、全部训练覆盖和实际基座文件校验值。测试集未用于选头。最终评测和 CSV 核验均已完成。
 
-- [第 15 轮训练核验](../../reports/course_depth_backbone_v1_gpu02/swinl_xyz/base15/training_epoch15_audit.json)
-- [第 15 轮完整验证核验](../../reports/course_depth_backbone_v1_gpu02/swinl_xyz/base15/val_epoch_15/completion_audit.json)
-- [完整基座及固定最终权重核验](../../reports/course_depth_backbone_v1_gpu02/swinl_xyz/base15/base_completion_audit.json)
-- [点细化首轮训练覆盖与实际权重核验](../../reports/course_depth_backbone_v1_gpu02/swinl_xyz/points6/training_epoch01_audit.json)
-- [点细化第 2 轮训练覆盖与实际权重核验](../../reports/course_depth_backbone_v1_gpu02/swinl_xyz/points6/training_epoch02_audit.json)
-- [点细化第 3 轮训练覆盖与实际权重核验](../../reports/course_depth_backbone_v1_gpu02/swinl_xyz/points6/training_epoch03_audit.json)
-- [点细化第 4 轮训练覆盖与实际权重核验](../../reports/course_depth_backbone_v1_gpu02/swinl_xyz/points6/training_epoch04_audit.json)
-- [点细化第 5 轮训练覆盖与实际权重核验](../../reports/course_depth_backbone_v1_gpu02/swinl_xyz/points6/training_epoch05_audit.json)
-- [点细化第 6 轮训练覆盖与实际权重核验](../../reports/course_depth_backbone_v1_gpu02/swinl_xyz/points6/training_epoch06_audit.json)
-- [点细化首轮优化器状态核验](../../reports/course_depth_backbone_v1_gpu02/swinl_xyz/points6/optimizer_epoch01_audit.json)
-- [点细化第 2 轮优化器状态核验](../../reports/course_depth_backbone_v1_gpu02/swinl_xyz/points6/optimizer_epoch02_audit.json)
-- [点细化第 3 轮优化器状态核验](../../reports/course_depth_backbone_v1_gpu02/swinl_xyz/points6/optimizer_epoch03_audit.json)
-- [点细化第 4 轮优化器状态核验](../../reports/course_depth_backbone_v1_gpu02/swinl_xyz/points6/optimizer_epoch04_audit.json)
-- [点细化第 5 轮优化器状态核验](../../reports/course_depth_backbone_v1_gpu02/swinl_xyz/points6/optimizer_epoch05_audit.json)
-- [点细化第 6 轮优化器状态核验](../../reports/course_depth_backbone_v1_gpu02/swinl_xyz/points6/optimizer_epoch06_audit.json)
-- [六轮点细化训练与验证选头完整核验](../../reports/course_depth_backbone_v1_gpu02/swinl_xyz/points6/training_completion_audit.json)
-- [锁定的点头选择](../../reports/course_depth_backbone_v1_gpu02/swinl_xyz/points6/selection.json)
-- [第 6 轮学习率阶段切换及优化器延续核验](../../reports/course_depth_backbone_v1_gpu02/swinl_xyz/base15/continuation_checkpoint2200_audit.json)
+- 第 15 轮训练核验（`reports/course_depth_backbone_v1_gpu02/swinl_xyz/base15/training_epoch15_audit.json`）
+- 第 15 轮完整验证核验（`reports/course_depth_backbone_v1_gpu02/swinl_xyz/base15/val_epoch_15/completion_audit.json`）
+- 完整基座及固定最终权重核验（`reports/course_depth_backbone_v1_gpu02/swinl_xyz/base15/base_completion_audit.json`）
+- 点细化首轮训练覆盖与实际权重核验（`reports/course_depth_backbone_v1_gpu02/swinl_xyz/points6/training_epoch01_audit.json`）
+- 点细化第 2 轮训练覆盖与实际权重核验（`reports/course_depth_backbone_v1_gpu02/swinl_xyz/points6/training_epoch02_audit.json`）
+- 点细化第 3 轮训练覆盖与实际权重核验（`reports/course_depth_backbone_v1_gpu02/swinl_xyz/points6/training_epoch03_audit.json`）
+- 点细化第 4 轮训练覆盖与实际权重核验（`reports/course_depth_backbone_v1_gpu02/swinl_xyz/points6/training_epoch04_audit.json`）
+- 点细化第 5 轮训练覆盖与实际权重核验（`reports/course_depth_backbone_v1_gpu02/swinl_xyz/points6/training_epoch05_audit.json`）
+- 点细化第 6 轮训练覆盖与实际权重核验（`reports/course_depth_backbone_v1_gpu02/swinl_xyz/points6/training_epoch06_audit.json`）
+- 点细化首轮优化器状态核验（`reports/course_depth_backbone_v1_gpu02/swinl_xyz/points6/optimizer_epoch01_audit.json`）
+- 点细化第 2 轮优化器状态核验（`reports/course_depth_backbone_v1_gpu02/swinl_xyz/points6/optimizer_epoch02_audit.json`）
+- 点细化第 3 轮优化器状态核验（`reports/course_depth_backbone_v1_gpu02/swinl_xyz/points6/optimizer_epoch03_audit.json`）
+- 点细化第 4 轮优化器状态核验（`reports/course_depth_backbone_v1_gpu02/swinl_xyz/points6/optimizer_epoch04_audit.json`）
+- 点细化第 5 轮优化器状态核验（`reports/course_depth_backbone_v1_gpu02/swinl_xyz/points6/optimizer_epoch05_audit.json`）
+- 点细化第 6 轮优化器状态核验（`reports/course_depth_backbone_v1_gpu02/swinl_xyz/points6/optimizer_epoch06_audit.json`）
+- 六轮点细化训练与验证选头完整核验（`reports/course_depth_backbone_v1_gpu02/swinl_xyz/points6/training_completion_audit.json`）
+- 锁定的点头选择（`reports/course_depth_backbone_v1_gpu02/swinl_xyz/points6/selection.json`）
+- 第 6 轮学习率阶段切换及优化器延续核验（`reports/course_depth_backbone_v1_gpu02/swinl_xyz/base15/continuation_checkpoint2200_audit.json`）
 
 ## Swin-Large 点细化验证结果
 
@@ -172,9 +174,9 @@ Large＋XYZ 首次运行在 GPU 0、1；GPU 1 上另一个服务占用约 41 GB�
 
 六轮验证各有 129,808 个预测，均已核对图片覆盖、压缩 RLE 格式、每图最多 100 个实例、两卡原始预测与合并结果一致性，以及评测定义和源码与已独立复评的基座验证一致。这六轮没有另做独立 COCO 复评；最终两份测试 CSV 已逐掩码解码并独立复评通过。
 
-- [点细化首轮完整验证核验](../../reports/course_depth_backbone_v1_gpu02/swinl_xyz/points6/val_epoch_01/completion_audit.json)
-- [点细化第 2 轮完整验证核验](../../reports/course_depth_backbone_v1_gpu02/swinl_xyz/points6/val_epoch_02/completion_audit.json)
-- [点细化第 3 轮完整验证核验](../../reports/course_depth_backbone_v1_gpu02/swinl_xyz/points6/val_epoch_03/completion_audit.json)
-- [点细化第 4 轮完整验证核验](../../reports/course_depth_backbone_v1_gpu02/swinl_xyz/points6/val_epoch_04/completion_audit.json)
-- [点细化第 5 轮完整验证核验](../../reports/course_depth_backbone_v1_gpu02/swinl_xyz/points6/val_epoch_05/completion_audit.json)
-- [点细化第 6 轮完整验证核验](../../reports/course_depth_backbone_v1_gpu02/swinl_xyz/points6/val_epoch_06/completion_audit.json)
+- 点细化首轮完整验证核验（`reports/course_depth_backbone_v1_gpu02/swinl_xyz/points6/val_epoch_01/completion_audit.json`）
+- 点细化第 2 轮完整验证核验（`reports/course_depth_backbone_v1_gpu02/swinl_xyz/points6/val_epoch_02/completion_audit.json`）
+- 点细化第 3 轮完整验证核验（`reports/course_depth_backbone_v1_gpu02/swinl_xyz/points6/val_epoch_03/completion_audit.json`）
+- 点细化第 4 轮完整验证核验（`reports/course_depth_backbone_v1_gpu02/swinl_xyz/points6/val_epoch_04/completion_audit.json`）
+- 点细化第 5 轮完整验证核验（`reports/course_depth_backbone_v1_gpu02/swinl_xyz/points6/val_epoch_05/completion_audit.json`）
+- 点细化第 6 轮完整验证核验（`reports/course_depth_backbone_v1_gpu02/swinl_xyz/points6/val_epoch_06/completion_audit.json`）

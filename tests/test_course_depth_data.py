@@ -187,7 +187,7 @@ class CourseDepthTests(unittest.TestCase):
             with self.assertRaises(ValueError): camera_intrinsics(record)
 
 
-REAL_ARCHIVE = Path(os.environ.get('COURSE_DEPTH_ARCHIVE', '/data/yinli/workspace/downloads/buaa_image_segmentation/blender.zip'))
+from tests.local_assets import ARCHIVE as REAL_ARCHIVE
 
 
 @unittest.skipUnless(os.environ.get('COURSE_DEPTH_REAL_TEST') == '1' and REAL_ARCHIVE.is_file(), 'Opt-in actual train/val ZIP test')

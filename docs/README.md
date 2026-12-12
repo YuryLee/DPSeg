@@ -2,15 +2,17 @@
 
 [项目首页](../README.md) · [目录与交付文件](project_layout.md) · [脚本入口](../tools/README.md)
 
+[在线 Demo](https://yurylee.github.io/DPSeg/#cases) · [报告 PDF](../project-page/dist/assets/dpseg-report.pdf) · [项目网页源码](../project-page/README.md)
+
 ## 当前方案与运行
 
 - [完整技术路线](technical_route.md)：无内参深度表示、RGB-D 融合、两种掩码细化与切片合并。
 - [指标与提交格式](course_metric.md) · [数据和权重](artifacts.md) · [模型权重说明](model_weights.md)。
-- [训练与完整验证复现](reproduction.md) · [Demo 使用](demo_usage.md) · [软件验收记录](results/software_checks.json)。
+- [单图推理、课程评测与训练入口](reproduction.md) · [Demo 使用](demo_usage.md) · [早期软件验收记录](results/software_checks.json)。
 
 ## 当前实验与论文表格
 
-- [主表：基线与累计模块消融、五份 CSV](results/course_ablation_swinl_current.md)。
+- [主表、累计模块消融与五份提交记录](results/course_ablation_swinl_current.md)。
 - [模型规模与推理开销](results/course_efficiency_swinl_current.md)。
 - [五组消融汇总与可编辑 Word 表](results/course_ablation_groups_current.md)。
 - [独立去除模块](results/course_baselines_removal_current.md) · [点头类型](results/course_point_heads_swinl_current.md) · [相机内参与深度表示](results/course_intrinsics_swinl_current.md)。

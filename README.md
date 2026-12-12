@@ -8,24 +8,26 @@
 
 DPSeg 用于分割密集堆叠的电子元器件。双分支 **Swin-Large** 融合 RGB 与深度特征，**无需相机内参**。整图与重叠切片共同补充小目标候选，深度感知点细化和概率图细化进一步修正实例轮廓。[技术路线](docs/technical_route.md)
 
-## 项目视频
+[技术报告 PDF](https://yurylee.github.io/DPSeg/assets/dpseg-report.pdf) · [Swin-Large 权重](https://huggingface.co/Lemma456/DPSeg/tree/weights-v2/swin-large) · [精度与耗时 CSV](project-page/dist/results.csv)
 
-53 秒开场片展示了同一枚元器件从粗掩码到轮廓细化的过程（00:15.65–00:27.05）。[观看视频](docs/media/dpseg-mask-refinement.mp4) · [下载 MP4（1080p，60 fps）](https://raw.githubusercontent.com/YuryLee/DPSeg/main/docs/media/dpseg-mask-refinement.mp4)
+[![DPSeg 53 秒短片，青色轮廓为真实模型预测](project-page/dist/assets/dpseg-film-cover.jpg)](https://yurylee.github.io/DPSeg/#video)
+
+[播放 53 秒短片](https://yurylee.github.io/DPSeg/#video) · [封面原图、预测与标注](project-page/dist/assets/film-mask-check.webp) · [下载视频](https://yurylee.github.io/DPSeg/assets/project.mp4)
 
 ## 快速入口
 
 | 想做什么 | 从哪里开始 | 对应内容 |
 |---|---|---|
 | 查看论文结果 | [主表与累计消融](#基线对比与累计模块消融结果) · [推理开销](#模型规模与推理开销对比) | 论文配置在 2,112 张本地测试图上的精度，以及单张 A100 的推理耗时。 |
-| 复现论文模型 | [安装](#安装) · [推理命令](#当前完整版推理) · [权重清单](docs/model_weights.md) | Swin-Large＋无内参深度。需要实验机上保存的基座、点头和课程数据。 |
-| 体验 Demo | [离线演示指南](docs/demo_usage.md) · [12 个精选案例](docs/results/showcase_cases.md) | 对照 RGB、深度、真实掩码和预测。演示使用早期 Swin-Tiny＋XYZ，[配套权重已公开](https://huggingface.co/Lemma456/DPSeg)。 |
-| 获取汇报材料 | [消融表（Word）](docs/images/ablation_groups_current.docx) · [材料目录](docs/project_layout.md) | 消融表和上方视频可直接下载。论文 v9 与可编辑 PPT 图稿保存在项目机上。 |
+| 复现论文模型 | [安装](#安装) · [推理](#当前完整版推理) · [权重清单](docs/model_weights.md) | 用自己的 RGB-D 图像运行 S0–S4。完整评测另需课程归档。 |
+| 体验 Demo | [在线对比](https://yurylee.github.io/DPSeg/#cases) · [离线说明](docs/demo_usage.md) | 6 个场景、10 个局部目标，比较 GT 与三种 Swin-Large 模型的预测。 |
+| 获取汇报材料 | [论文 PDF](project-page/dist/assets/dpseg-report.pdf) · [消融表 Word](docs/images/ablation_groups_current.docx) · [材料目录](docs/project_layout.md) | 网页、论文与可编辑的消融表均在仓库内。 |
 
 ## 当前配置与结果
 
 **Swin-Large＋无内参 RGB-D 融合＋深度感知点细化＋深度感知概率图细化＋切片增强推理**。基座训练 15 轮，冻结基座后再训练点头 6 轮。推理使用整图与四个 640×640 切片、40% 重叠，采用整图优先、截断处理和跨视图一致性合并。
 
-在 **2,112 张合成元器件本地测试图像**上，相较于共用 RGB-D 基座权重的 DA-Fusion 课程适配基线，DPSeg 的 **Mask APₛ 从 0.4088 提高至 0.5287（相对提升 29.3%）**，整体 Mask AP 从 0.8456 提高至 0.8875（相对提升 4.95%）。 [当前本地评测与五组提交文件](docs/results/course_ablation_swinl_current.md)
+在 **2,112 张合成元器件本地测试图像**上，相较于共用 RGB-D 基座权重的 DA-Fusion 课程适配基线，DPSeg 的 **Mask APₛ 从 0.4088 提高至 0.5287（相对提升 29.3%）**，整体 Mask AP 从 0.8456 提高至 0.8875（相对提升 4.95%）。 [五组本地评测记录](docs/results/course_ablation_swinl_current.md)
 
 [完整技术路线](docs/technical_route.md) · [当前模型清单](configs/dpseg_current.json) · [文档导航](docs/README.md) · [目录与交付文件](docs/project_layout.md)
 
@@ -56,47 +58,50 @@ env -u HTTP_PROXY -u HTTPS_PROXY -u ALL_PROXY \
 
 ## 模型权重
 
-消融实验权重见 [Hugging Face](https://huggingface.co/Lemma456/DPSeg)。原 Tiny＋XYZ 主消融 S0–S4 共用三份权重，合计约518 MiB：第15轮RGB基线、第15轮RGB-D基座、配套第6轮普通／深度点头。切片和概率图细化不增加权重。
-
-Hugging Face 上现有的 `weights-v1` 对应原 Tiny＋XYZ 五步消融。当前 Large＋无内参基座与点头保存在本机实验目录，尚未发布到该权重版本；文件位置与校验值见[模型权重说明](docs/model_weights.md)。
+**先验证安装**。以下检查只用 CPU，在新克隆的仓库中即可核验推理代码、模型配置和依赖版本。
 
 ```bash
-python tools/fetch_released_weights.py # 早期 Tiny＋XYZ 的三份消融权重
+python tools/predict_dpseg.py check-manifest
 ```
+
+从 [Hugging Face · weights-v2](https://huggingface.co/Lemma456/DPSeg/tree/weights-v2/swin-large) 或[镜像和校验清单](docs/model_weights.md)下载权重，放入 `pretrained/dpseg_weights/swin-large/`。
+
+| 文件 | 用于 |
+|---|---|
+| `dpseg_rgbd_swin_l_depth_e15.safetensors` | RGB-D 基座，S1–S4 |
+| `dpseg_points_swin_l_e06.safetensors` | 匹配的点头，S2–S4 |
+| `dpseg_rgb_swin_l_e15.safetensors` | 独立 RGB 基线，仅 S0 |
+
+**完整 DPSeg 只需要前两份。** 推理配置已随仓库提供，无需原训练协议或 COCO 初始化文件。早期 [Swin-Tiny＋XYZ](https://huggingface.co/Lemma456/DPSeg/tree/weights-v1) 采用单独的权重与接口。
 
 ## 当前完整版推理
 
-本机已保存当前 Large＋无内参模型、点头和课程归档，默认路径见 `configs/dpseg_current.json`。先核对文件，再生成少量样例：
+准备已配准的 1024 × 1024 RGB 图和单通道 uint16 深度 PNG。深度应表示相机光轴方向的距离。下例每个单位为 0.0001 米，按你的深度图实际换算系数填写 `--depth-scale-m`，无效值默认为 0。
 
 ```bash
 python tools/predict_dpseg.py check-manifest --verify-weights
-CUDA_VISIBLE_DEVICES=0 python tools/predict_dpseg.py dataset \
-  --split val --indices 0,644 --output outputs/dpseg_current_examples
+CUDA_VISIBLE_DEVICES=0 python tools/predict_dpseg.py pair \
+  --rgb rgb.png --depth depth.png --depth-scale-m 0.0001 \
+  --output outputs/pair
 ```
 
-生成完整测试集提交和本地指标：
+默认运行 S4。用 `--stage S0` 至 `--stage S4` 切换到下表的配置，S0 仅需 RGB。每次指定一个新目录，结果包括 `predictions.jsonl`、`submission.csv`、`csv_validation.json` 和 `run.json`。请勿将单图或子集 CSV 作为完整比赛提交。
+
+**已有课程归档时**，可以抽查两张验证图，或评测完整的带标注本地测试集。
 
 ```bash
 CUDA_VISIBLE_DEVICES=0 python tools/predict_dpseg.py dataset \
-  --split test --all --evaluate --output outputs/dpseg_current_test
-```
+  --archive /path/to/blender.zip --split val --indices 0,644 --output outputs/examples
 
-按实际空闲设备设置 `CUDA_VISIBLE_DEVICES`，输出目录须尚不存在。入口输出 `predictions.jsonl`、`submission.csv`、RLE 校验及运行记录；只有完整 test CSV 可作为整组提交。默认采用 40% 重叠、四个 640×640 切片和当前合并策略。可用 `--overlap 0`、`0.2`、`0.4`、`0.6` 或 `0.8` 做固定四片对照；每档都覆盖原图，改变重叠率也会改变切片尺寸。
-
-这是使用本机 Large 实验产物的入口。迁移数据可使用 `--archive`；`--base-weights` 和 `--head-weights` 只接受相同校验值的权重。原训练协议及公开初始化目录也须保留；当前 Large 权重尚未发布到 Hugging Face 的 Tiny 权重版本。
-
-用同一配置评测完整验证集时，运行下面的命令。评测完成后，输出目录的 `evaluation.json` 中 `metrics.mask_ap_small` 和 `metrics.mask_ap` 分别对应验证 APₛ 和整体 AP。
-
-```bash
 CUDA_VISIBLE_DEVICES=0 python tools/predict_dpseg.py dataset \
-  --split val --all --evaluate --output outputs/dpseg_current_val
+  --archive /path/to/blender.zip --split test --all --evaluate --output outputs/test
 ```
+
+完整验证集评测将 `--split test` 改为 `--split val` 并更换输出目录。仅生成预测时去掉 `--evaluate`。课程归档和 Kaggle 无标注测试集的文件结构不同。[训练、评测、重叠率与历史协议](docs/reproduction.md)
 
 ## Demo 与论文材料
 
-课程离线案例展台（`outputs/course_showcase_test_v1/index.html`）及分发包（`outputs/DPSeg_case_demo_v1.zip`）展示 RGB、深度、GT 和固定预测掩码。离线案例和课程网页 Demo 使用**早期 Swin-Tiny＋XYZ** 配置。论文主表的 **Swin-Large＋无内参深度**配置通过上方命令行入口复现。[Demo 说明](docs/demo_usage.md)
-
-论文 v9 的本机文件为 `deliverables/01_论文_v9.docx`。同一目录收录了 v8 及其修改说明、v31 论文图稿和五组消融表。这些本机交付材料由 Git 忽略。[材料目录与历史版本](docs/project_layout.md)
+[在线 Demo](https://yurylee.github.io/DPSeg/#cases) 展示同一场景的原图、标注、Mask2Former、DA-Fusion 和 DPSeg 预测。可复制单个目标链接、切换中英文、放大方法图和切换精度与效率指标。网页展示预先计算的结果，在浏览器中即可查看。[本地预览](project-page/README.md) · [早期 Tiny 展台和课程服务](docs/demo_usage.md) · [报告与图稿](docs/project_layout.md)
 
 ## 实验结果
 
@@ -115,9 +120,9 @@ CUDA_VISIBLE_DEVICES=0 python tools/predict_dpseg.py dataset \
 
 S1→S2的小目标APₛ下降0.004966，整体AP提高0.017296；本表反映各模块在既定组合下的累计变化。完整版相对DA-Fusion的APₛ、ARₛ、AP分别提高0.119913、0.193310、0.041826。
 
-RGB和RGB-D基座均使用最终第15轮权重；S2–S4共用验证集选定的第6轮深度点头。 表中添加顺序用于实验对比；完整推理仍先合并候选，再做来源视图点细化及原图概率图细化。当前合并由用户根据已查看的本地测试对比指定，Kaggle与验证集成绩另行列报。
+RGB和RGB-D基座均使用最终第15轮权重；S2–S4共用验证集选定的第6轮深度点头。 表中添加顺序用于实验对比；完整推理仍先合并候选，再做来源视图点细化及原图概率图细化。合并策略的选择参考了本地测试结果。Kaggle 与验证集成绩另行列报。
 
-[累计结果与五份CSV](docs/results/course_ablation_swinl_current.md) · [指标CSV](docs/results/course_ablation_swinl_current.csv) · [来源JSON](docs/results/course_ablation_swinl_current.json)。已完成的[七组独立去除模块实验](docs/results/course_baselines_removal_current.md)作为补充结果保留。
+[累计结果与五份提交文件记录](docs/results/course_ablation_swinl_current.md) · [指标CSV](docs/results/course_ablation_swinl_current.csv) · [来源JSON](docs/results/course_ablation_swinl_current.json)。已完成的[七组独立去除模块实验](docs/results/course_baselines_removal_current.md)作为补充结果保留。
 <!-- cumulative-main:end -->
 
 <!-- inference-efficiency:start -->
@@ -137,7 +142,7 @@ RGB和RGB-D基座均使用最终第15轮权重；S2–S4共用验证集选定的
 
 参数量包含冻结骨干；推理权重统计基座文件及实际使用的深度点头独立文件，不计优化器和未使用的普通点头。点头增加249,858个参数，概率图细化与切片不增加参数。计时包含预处理、GPU前向、适用的细化/切片/合并、结果传回CPU和COCO RLE编码；排除图片读取与解码、模型加载、文件写入、一致性核对及AP评分。不统计GPU峰值显存。FPS按每张完整原图计算，为1000除以平均毫秒数。
 
-本轮五组统一实测，旧合并的4794.0 ms/图保留在历史报告中。测速样本与重复用于衡量运行时间，不构成新增完整验证集精度结果。
+旧合并的 4,794.0 ms/图保留在历史报告中。测速样本与重复用于衡量运行时间，不构成新增完整验证集精度结果。
 
 [当前效率报告](docs/results/course_efficiency_swinl_current.md) · [CSV](docs/results/course_efficiency_swinl_current.csv) · [JSON](docs/results/course_efficiency_swinl_current.json) · [历史效率记录](docs/results/course_efficiency_swinl.md)。
 <!-- inference-efficiency:end -->
@@ -208,21 +213,27 @@ RGB和RGB-D基座均使用最终第15轮权重；S2–S4共用验证集选定的
 |---|---|
 | 当前 Large 完整版推理与评测 | [tools/predict_dpseg.py](tools/predict_dpseg.py) |
 | Large 无内参训练流程 | [tools/run_course_swinl_depth_no_k.py](tools/run_course_swinl_depth_no_k.py) |
-| 基座训练 / 点头训练与系统评测 | [基座](tools/run_course_depth_backbone.py) / [点头](tools/run_course_depth_backbone_system.py) |
+| 基座训练 / 点头训练与旧合并评测 | [基座](tools/run_course_depth_backbone.py) / [点头](tools/run_course_depth_backbone_system.py) |
 | RGB Mask2Former 基线 | [tools/run_course_swinl_rgb.py](tools/run_course_swinl_rgb.py) |
 | 核验并生成当前两张主表 | [tools/publish_course_cumulative_tables.py](tools/publish_course_cumulative_tables.py) |
+| 固定 UOAIS 权重跨数据集重测 | [tools/retest_dpseg_uoais_weights.py](tools/retest_dpseg_uoais_weights.py) |
 | 模块、脚本和历史流程导航 | [项目目录](docs/project_layout.md) / [脚本目录](tools/README.md) |
 
-Large 训练入口沿用已冻结的本机实验协议，重新运行须准备数据、初始化权重与配置。原 Tiny 权重迁移、四卡点头训练和完整验证流程见[复现说明](docs/reproduction.md)。原始训练协议保存在 [artifacts/protocols](artifacts/protocols)。
+Large 训练入口沿用已冻结的本机实验协议，重新运行须准备数据、初始化权重与配置。原 Tiny 权重迁移、四卡点头训练和完整验证流程见[复现说明](docs/reproduction.md)。[随仓库提供的配置](artifacts/protocols)包括当前推理配置与部分历史训练协议。
 
-软件验收、跨目录复现与 Demo 浏览器检查见[验收记录](docs/results/software_checks.json)。可运行：
+### 检查仓库
+
+[Large 推理一致性记录](docs/results/dpseg_large_inference_check.json)覆盖 S0–S4 各两张测试图，共 683 个预测实例。类别、掩码、分数和顺序与原始结果一致。该检查仅用于验证模型迁移。
 
 ```bash
-python -m unittest tests.test_course_portable -v
+python -m unittest discover -s tests
+node project-page/render.mjs --check
 ```
+
+测试无需训练。依赖可选初始化权重、课程 ZIP 或历史实验文件的集成测试在这些文件缺失时会注明跳过原因，使用 `-v` 可查看详情。[网页验收](project-page/README.md) · [早期软件检查](docs/results/software_checks.json)
 
 ## 结论范围
 
-这是一次单种子、固定训练预算的课程实验。第6轮在本轮候选中最好，不据此宣称已收敛或达到统计显著。当前主表采用S0–S4累计式消融，五组完整本地测试与统一推理测速均已完成；七组独立去除实验保留作补充。当前合并尚无新的完整验证集精度结果。当前合并由用户根据探索性测试结果指定，不能声称所有配置均通过验证集选优。Kaggle公榜成绩须单独通过竞赛提交获得。
+实验使用单个随机种子和固定训练预算。第 6 轮点头在参与比较的候选中表现最好。当前合并策略的选择参考了本地测试结果，仍缺少独立的完整验证集和 Kaggle 分数。累计消融说明各模块在给定组合下的变化，无法据此确认收敛或统计显著性。
 
 公开实现的课程适配与原论文设置存在差异，见[方法约定](docs/dafusion_method_contract.md)。第三方代码保留各自许可证；课程数据按课程渠道取得，已训练权重见[权重说明](docs/model_weights.md)。

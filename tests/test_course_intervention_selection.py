@@ -1,6 +1,7 @@
 import copy
 from pathlib import Path
 import unittest
+from tests.local_assets import needs_experiment
 from tools.select_course_interventions import check_baseline_settings, choose_method, read
 
 
@@ -35,6 +36,9 @@ class InterventionSelectionTests(unittest.TestCase):
                 choose_method(self.baseline, {'crop':metrics(score, .79),
                               'focal':metrics(.49, .79)}, self.gates)
 
+    @needs_experiment('course_resolution_ddp/protocol.json')
+    @needs_experiment('course_crop_focal/protocol_crop_v1.json')
+    @needs_experiment('course_crop_focal/protocol_focal_v1.json')
     def test_real_frozen_protocols_match_baseline_settings(self):
         root = Path(__file__).resolve().parents[1]/'reports'
         baseline = read(root/'course_resolution_ddp/protocol.json')
@@ -42,9 +46,14 @@ class InterventionSelectionTests(unittest.TestCase):
             check_baseline_settings(read(root/f'course_crop_focal/protocol_{method}_v1.json'), baseline)
 
     def test_optimizer_and_evaluation_changes_are_rejected(self):
-        root = Path(__file__).resolve().parents[1]/'reports'
-        baseline = read(root/'course_resolution_ddp/protocol.json')
-        protocol = read(root/'course_crop_focal/protocol_crop_v1.json')
+        baseline = dict(hardware={'world_size': 7}, archive='synthetic.zip',
+                        checkpoint='test', input_sha256={'data': 'a' * 64},
+                        training={'lr': .0001, 'augmentation': 'flip', 'schedule': 'cosine'},
+                        evaluation={'max_detections': 100, 'test_policy': 'baseline'})
+        protocol = copy.deepcopy(baseline)
+        protocol['training']['augmentation'] = 'crop'
+        protocol['evaluation']['test_policy'] = 'intervention'
+        check_baseline_settings(protocol, baseline)
         for group, key, value in (('training', 'lr', .1), ('evaluation', 'max_detections', 200)):
             changed = copy.deepcopy(protocol)
             changed[group][key] = value

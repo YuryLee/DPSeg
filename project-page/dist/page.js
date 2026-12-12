@@ -18,6 +18,13 @@ function setLanguage(language) {
   const en = language === 'en', words = translations[language];
   doc.documentElement.lang = en ? 'en' : 'zh-CN';
   doc.title = words.siteTitle;
+  const canonical = new URL(en ? 'en.html' : './', 'https://yurylee.github.io/DPSeg/').href;
+  doc.querySelector('link[rel="canonical"]').href = canonical;
+  for (const [name, value] of Object.entries({title:words.siteTitle, description:words.siteDescription, url:canonical, 'image:alt':words.posterAlt})) {
+    doc.querySelector('meta[property="og:' + name + '"]').content = value;
+  }
+  const status = get('film-status');
+  if (status.dataset.message) status.textContent = words[status.dataset.message];
   doc.querySelector('meta[name="description"]').content = words.siteDescription;
   for (const el of doc.querySelectorAll('[data-i18n]')) el.textContent = words[el.dataset.i18n];
   for (const el of doc.querySelectorAll('[data-i18n-alt]')) el.alt = words[el.dataset.i18nAlt];
@@ -42,6 +49,7 @@ for (const link of languageLinks) {
     const language = link.dataset.lang;
     if (language === locale) return;
     const target = new URL(link.href);
+    target.search = location.search;
     target.hash = location.hash;
     history.pushState(null, '', target);
     setLanguage(language);
@@ -53,62 +61,94 @@ window.addEventListener('popstate', () => {
 wipe.addEventListener('input', updateWipe);
 setLanguage(urlLocale());
 
-cover.hidden = false;
-movie.controls = false;
-let seekRequest = 0;
-let seekableCopy;
-function seekableSource() {
-  if (!seekableCopy) {
-    const source = movie.querySelector('source').src;
-    seekableCopy = fetch(source).then(response => {
-      if (!response.ok) throw new Error('Video could not be loaded');
+// Use the same element for the keyboard and the entire poster hit area.
+const statusLine = get('film-status');
+const source = movie.querySelector('source');
+const filmStatus = (message = '') => {
+  statusLine.dataset.message = message;
+  statusLine.hidden = !message;
+  statusLine.textContent = translations[locale][message] || '';
+};
+let request = 0;
+let blobURL;
+let fallback;
+function loadSeekableCopy() {
+  // Only non-range hosts need a blob. A late load must never resume a paused film.
+  if (!fallback) {
+    fallback = fetch(source.src).then(response => {
+      if (!response.ok) throw new Error('MP4 unavailable');
       return response.blob();
     }).then(blob => {
-      const url = URL.createObjectURL(blob);
-      return new Promise((resolve, reject) => {
-        const ready = () => { movie.removeEventListener('error', failed); resolve(); };
-        const failed = () => {
-          movie.removeEventListener('loadedmetadata', ready);
-          URL.revokeObjectURL(url);
-          movie.removeAttribute('src');
-          movie.load();
-          reject(new Error('Video metadata unavailable'));
-        };
-        movie.addEventListener('loadedmetadata', ready, {once:true});
-        movie.addEventListener('error', failed, {once:true});
-        movie.src = url;
-        movie.load();
-      });
-    }).catch(error => {
-      seekableCopy = undefined;
-      throw error;
-    });
+      blobURL = URL.createObjectURL(blob);
+      return blobURL;
+    }).catch(error => { fallback = null; throw error; });
   }
-  return seekableCopy;
+  return fallback;
+}
+function metadata() {
+  if (movie.readyState >= HTMLMediaElement.HAVE_METADATA) return Promise.resolve();
+  return new Promise((resolve, reject) => {
+    const done = event => {
+      movie.removeEventListener('loadedmetadata', done);
+      movie.removeEventListener('error', done);
+      source.removeEventListener('error', done);
+      if (event.type === 'loadedmetadata') resolve();
+      else reject(new Error('Video unavailable'));
+    };
+    movie.addEventListener('loadedmetadata', done);
+    movie.addEventListener('error', done);
+    source.addEventListener('error', done);
+    movie.preload = 'auto';
+  });
+}
+function revealControls() {
+  movie.controls = true;
+  cover.hidden = true;
+}
+function filmFailed() {
+  ++request;
+  revealControls();
+  filmStatus('filmError');
 }
 async function playFilm(time) {
-  const request = ++seekRequest;
-  movie.controls = true;
-  cover.hidden = true;
-  const play = () => movie.play().catch(() => { movie.controls = true; });
-  play();
-  if (typeof time !== 'number') return;
-  // Some static hosts return MP4s without byte-range support.
-  if (/^https?:$/.test(location.protocol) &&
-      (!movie.seekable.length || movie.seekable.end(movie.seekable.length - 1) < time)) {
-    try { await seekableSource(); }
-    catch { /* The original stream may still support seeking as it buffers. */ }
+  const id = ++request;
+  revealControls();
+  filmStatus();
+  try {
+    if (time !== undefined) {
+      filmStatus('filmWait');
+      if (movie.readyState < HTMLMediaElement.HAVE_METADATA) await metadata();
+      if (id !== request) return;
+      const ranges = movie.seekable;
+      if (!movie.src.startsWith('blob:') && /^https?:$/.test(location.protocol) &&
+          (!ranges.length || ranges.end(ranges.length - 1) < time)) {
+        const url = await loadSeekableCopy();
+        if (id !== request) return;
+        if (movie.src !== url) {
+          movie.src = url;
+          await metadata();
+          if (id !== request) return;
+        }
+      }
+      movie.currentTime = time;
+      filmStatus();
+    }
+    await movie.play();
+  } catch (error) {
+    if (id !== request || error.name === 'AbortError') return;
+    filmStatus(error.name === 'NotAllowedError' ? 'filmRetry' : 'filmError');
   }
-  if (request !== seekRequest) return;
-  movie.currentTime = time;
-  play();
 }
+cover.hidden = false;
+movie.controls = false;
 cover.addEventListener('click', () => playFilm());
-movie.addEventListener('play', () => {
-  movie.controls = true;
-  cover.hidden = true;
-});
+movie.addEventListener('play', () => { revealControls(); filmStatus(); });
+movie.addEventListener('pause', () => { ++request; filmStatus(); });
+movie.addEventListener('error', filmFailed);
+source.addEventListener('error', filmFailed);
+if (movie.error || movie.networkState === HTMLMediaElement.NETWORK_NO_SOURCE) filmFailed();
 for (const button of chapters) button.addEventListener('click', () => playFilm(Number(button.dataset.seek)));
+
 function markChapter() {
   for (let i = 0; i < chapters.length; i++) {
     const end = i + 1 < chapters.length ? Number(chapters[i+1].dataset.seek) : 43.35;
@@ -119,7 +159,24 @@ function markChapter() {
 }
 movie.addEventListener('timeupdate', markChapter);
 movie.addEventListener('seeked', markChapter);
-movie.addEventListener('ended', () => {
-  movie.controls = true;
-  markChapter();
+movie.addEventListener('ended', markChapter);
+window.addEventListener('pagehide', event => {
+  if (!event.persisted && blobURL) URL.revokeObjectURL(blobURL);
 });
+
+const table = get('metrics');
+const metrics = [...table.querySelectorAll('[data-metric]')];
+const tabs = [...doc.querySelectorAll('button[data-table]')];
+function useMetric(index) {
+  table.dataset.active = String(index);
+  table.dataset.table = index < 3 ? 'accuracy' : 'time';
+  tabs.forEach(btn => btn.setAttribute('aria-pressed', String(btn.dataset.table === table.dataset.table)));
+  metrics.forEach((btn, i) => btn.setAttribute('aria-pressed', String(index === i)));
+  for (const row of table.tBodies[0].rows) {
+    row.cells[0].style.setProperty('--bar', row.cells[index + 1].style.getPropertyValue('--value'));
+  }
+}
+metrics.forEach((button, i) => button.addEventListener('click', () => useMetric(i)));
+tabs.forEach(button => button.addEventListener('click', () => useMetric(button.dataset.table === 'accuracy' ? 0 : 4)));
+useMetric(0);
+doc.documentElement.classList.add('enhanced');

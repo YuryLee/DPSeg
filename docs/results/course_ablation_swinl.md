@@ -28,11 +28,13 @@ S0 使用本轮刚完成的 15 轮 RGB 训练及自动测试结果。S1 和 S4 �
 
 ## 提交文件本机路径
 
-- **S0：** `/data/yinli/workspace/rgbd_instance_seg/reports/course_swinl_rgb_v1/submissions/mask2former_swinl_rgb_1024_e15.csv`
-- **S1：** `/data/yinli/workspace/rgbd_instance_seg/reports/course_swinl_depth_no_k_v1/submissions/dpseg_swinl_depth_no_k_base15_native.csv`
-- **S2：** `/data/yinli/workspace/rgbd_instance_seg/reports/course_swinl_report_ablation_v1/submissions/dpseg_swinl_depth_no_k_s2_depth_point.csv`
-- **S3：** `/data/yinli/workspace/rgbd_instance_seg/reports/course_swinl_report_ablation_v1/submissions/dpseg_swinl_depth_no_k_s3_depth_point_probability.csv`
-- **S4：** `/data/yinli/workspace/rgbd_instance_seg/reports/course_swinl_depth_no_k_v1/submissions/dpseg_swinl_depth_no_k_base15_full.csv`
+以下为实验机上相对仓库根目录的本地路径。当前新版结果见[精度与效率表](../../project-page/dist/results.csv)。原始逐图提交文件未随仓库分发。
+
+- **S0：** `reports/course_swinl_rgb_v1/submissions/mask2former_swinl_rgb_1024_e15.csv`
+- **S1：** `reports/course_swinl_depth_no_k_v1/submissions/dpseg_swinl_depth_no_k_base15_native.csv`
+- **S2：** `reports/course_swinl_report_ablation_v1/submissions/dpseg_swinl_depth_no_k_s2_depth_point.csv`
+- **S3：** `reports/course_swinl_report_ablation_v1/submissions/dpseg_swinl_depth_no_k_s3_depth_point_probability.csv`
+- **S4：** `reports/course_swinl_depth_no_k_v1/submissions/dpseg_swinl_depth_no_k_base15_full.csv`
 
 预测 CSV 和模型权重保留在实验目录，不随本页上传到 GitHub。可分发的数值及校验信息见 [JSON](course_ablation_swinl.json) 和 [CSV](course_ablation_swinl.csv)。
 
