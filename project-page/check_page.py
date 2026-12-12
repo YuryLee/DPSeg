@@ -114,6 +114,10 @@ def check_gallery(page, other):
     assert not page.locator('dialog').is_visible()
     page.locator('#flow-link').click()
     page.locator('#zoom-in').click()
+    page.wait_for_function("""() => {
+      const image = document.getElementById('lightbox-image');
+      return image.currentSrc === image.src && image.naturalWidth > 0;
+    }""")
     assert page.locator('#lightbox-view').evaluate('el => el.scrollWidth > el.clientWidth')
     page.keyboard.press('0')
     assert page.locator('#lightbox-view').evaluate('el => el.scrollWidth === el.clientWidth')
@@ -122,6 +126,30 @@ def check_gallery(page, other):
     assert page.locator('#metrics .best td:visible').nth(1).text_content() == '4691.1'
     page.locator('[data-metric="5"]').click()
     assert page.locator('#metrics').get_attribute('data-active') == '5'
+
+
+def check_slow_diagram(browser, url):
+    # Hold the SVG until after the tap. Zoom should stay centered when it arrives.
+    page = browser.new_page(viewport={'width': 390, 'height': 844}, reduced_motion='reduce')
+    pending = []
+    page.route('**/flow-night-*.svg', lambda route: pending.append(route))
+    try:
+        page.goto(url, wait_until='domcontentloaded')
+        page.wait_for_selector('.enhanced')
+        page.locator('#flow-link').click()
+        page.locator('#zoom-in').click()
+        frame = page.locator('#lightbox-view')
+        size = 'el => [el.scrollWidth, el.clientWidth, el.clientHeight, el.scrollLeft]'
+        before = frame.evaluate(size)
+        width, viewport, height, offset = before
+        assert pending and height > 0 and width > viewport
+        assert abs(2 * offset + viewport - width) <= 2, before
+        for route in pending:
+            route.continue_()
+        page.wait_for_function('document.getElementById("lightbox-image").naturalWidth > 0')
+        assert frame.evaluate(size) == before
+    finally:
+        page.close()
 
 
 def check(browser, home):
@@ -144,6 +172,7 @@ def check(browser, home):
         assert static.locator('.gallery-scene:visible').count() == 6
         assert static.locator('#metrics tbody tr:visible').count() == 5
         static.close()
+        check_slow_diagram(browser, url)
         print(locale, 'layout, video, gallery, deep links, zoom, results and no-JS checks passed')
 
 
